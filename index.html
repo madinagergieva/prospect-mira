@@ -5,12 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#142b35" />
     <link rel="icon" type="image/svg+xml" href="./welcome/mark.svg" />
-    <title>Проспект Мира · Алагирская · 18.7</title>
+    <title>Проспект Мира · Алагирская · 18.9</title>
     <meta name="description" content="Прогуляйтесь по проспекту Мира, познакомьтесь с местным жителем и откройте истории Владикавказа. Интерактивная 3D-прогулка в браузере." />
     <!-- Resolve direct and transitive imports to the same lighting revision. -->
-    <script src="./loader.js"></script><script src="./geo/coordinates.js"></script><script type="importmap">
+    <script src="./loader.js?v=189.1"></script><script src="./geo/coordinates.js"></script><script type="importmap">
     {
       "imports": {
+        "./geo/city.js": "./geo/city.js?v=189.1",
+        "./geo/districts.js": "./geo/districts.js?v=189.1",
+        "./geo/land.js": "./geo/land.js?v=189.1",
+        "./geo/scenery.js": "./geo/scenery.js?v=189.1",
+
         "./city/sites/mira45.js": "./city/sites/mira45.js?v=gadiev-6",
         "./city/sites/mira47.js": "./city/sites/mira47.js?v=gadiev-6",
         "./city/gadiev-block.js": "./city/gadiev-block.js?v=gadiev-6",
@@ -31,7 +36,7 @@
       }
     }
     </script>
-    <script type="module" crossorigin src="./geography.js?v=187web2"></script>
+    <script type="module" crossorigin src="./geography.js?v=189.1"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
     <link rel="modulepreload" crossorigin href="./assets/three-B0k_xZFU.js">
     <link rel="modulepreload" crossorigin href="./assets/physics-BR_-CEU_.js">
@@ -58,7 +63,7 @@ body.mira-orbit :is(#npc-dialog,#place-card,#import-dialog)::backdrop{backdrop-f
 @media(max-width:849px){
  body.mira-orbit :is(#npc-dialog,#place-card,#import-dialog){box-sizing:border-box;max-height:44dvh;margin:auto auto 2vh}
 }
-</style><link rel="stylesheet" href="./geo/v18/walk.css"><link rel="stylesheet" href="./geo/v187/ui.css"><style>
+</style><link rel="stylesheet" href="./geo/v18/walk.css"><link rel="stylesheet" href="./geo/v189/ui.css"><style>
 html[data-await]::after{content:attr(data-await);display:grid;place-items:center;position:fixed;inset:0;z-index:2147483645;background:linear-gradient(180deg,#342840 0%,#674363 56%,#d7856f 98%);color:#fff4e3;font:500 clamp(20px,3vw,34px)/1.4 playfair-display,Georgia,serif;text-align:center;padding:24px}
 html[data-await]::before{content:'';position:fixed;top:calc(50vh + 50px);left:calc(50% - 74px);width:148px;height:3px;background:linear-gradient(90deg,transparent,#ffdfb4,transparent);background-size:50% 100%;background-repeat:no-repeat;z-index:2147483646;animation:pass18 1.6s ease infinite alternate}
 @keyframes pass18{0%{background-position:0 50%}100%{background-position:100% 50%}}

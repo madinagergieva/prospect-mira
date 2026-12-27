@@ -41,6 +41,11 @@ export async function scenery(scene,get,y,changed){
   const u=(x+665.74)*csRef-(z-38.47)*snRef,v=(x+665.74)*snRef+(z-38.47)*csRef
   return u>-49&&u<34&&v>8.5&&v<14
  }
+ function forecourt(x,z){
+  const u=(x+665.74)*csRef-(z-38.47)*snRef,v=(x+665.74)*snRef+(z-38.47)*csRef
+  return u> -119&&u< -97&&v> -43.6&&v<17.99
+ }
+ const cleared=(x,z)=>inParking(x,z)||forecourt(x,z)
  function update(p,h,tiles,theme,on,yaw,pitch){
   const focus=on&&h>=15&&h<122?Math.min(83,h/Math.max(.4,Math.tan(-pitch))):0
   const gx=p.x+Math.sin(yaw)*focus,gz=p.z-Math.cos(yaw)*focus
@@ -54,11 +59,12 @@ export async function scenery(scene,get,y,changed){
    const k=i+'_'+j;if(!tiles.has(k))continue
    const extras=on&&tiles.get(k).plus?.t
    for(const [id,x,z,yaw,scale] of (extras?.length?(places[k]||[]).concat(extras):places[k]||[])){
-    if(alagir18===186&&k==='-2_0'&&id>=24&&id<=27){
+    if((alagir18===186||alagir18===188)&&k==='-2_0'&&id>=24&&id<=28){
      const u=(x+665.74)*csRef-(z-38.47)*snRef,v=(x+665.74)*snRef+(z-38.47)*csRef
-     if(u>-50.7&&u< -38&&v>-31.4&&v< -1.6)continue
+     if(alagir18===188&&u> -119&&u< -97&&v> -43.6&&v<17.99)continue
+     if(id<=27&&u>-50.7&&u< -38&&v>-31.4&&v< -1.6)continue
     }
-    if((alagir18===183||alagir18===186)&&k==='-2_0'&&id>=24&&id<=29&&inParking(x,z))continue
+    if((alagir18===183||(alagir18===186||alagir18===188))&&k==='-2_0'&&id>=24&&id<=29&&inParking(x,z))continue
     const d=Math.hypot(p.x-x,p.z-z,h*.6)
     if(d>(id<18?127:id<24?245:id===29?174:300))continue
     const lod=id<24?(d<(id<18?34:68)?id:id+40):id<29&&(focus?Math.hypot(gx-x,gz-z)>34:d>(on?39:29))&&!(alagir18&&Math.hypot(x+665.74,z-38.47)<56)?id+10:id
@@ -94,5 +100,5 @@ export async function scenery(scene,get,y,changed){
   }
  }
  const collision=(x,z)=>obs.some(([a,b,s,c,w,l])=>Math.abs((x-a)*c-(z-b)*s)<w&&Math.abs((x-a)*s+(z-b)*c)<l)
- return {inParking,garden:(key,partial=false)=>beds((places[key]||[]).filter(([,x,z])=>key!=='-2_0'||inParking(x,z)===partial),y),update,collision,info:()=>({...counts,loadingProps:wait.size,failedProps:[...failed]})}
+ return {get atKosta(){return alagir18===188},get inParking(){return alagir18===188?cleared:inParking},garden:(key,partial=false)=>beds((places[key]||[]).filter(([,x,z])=>key!=='-2_0'||(forecourt(x,z)?'forecourt':inParking(x,z))===partial),y),update,collision,info:()=>({...counts,loadingProps:wait.size,failedProps:[...failed]})}
 }

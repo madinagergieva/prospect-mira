@@ -61,6 +61,7 @@ export async function landscape(scene,core,changed){
   return m
  }
  function nearby(t,x,z,above){
+  if(t.forecourt)t.forecourt.visible=!props.atKosta&&!thematic&&above<260
   if(t.garden)t.garden.visible=!thematic&&above<260
   if(t.laneBeds)t.laneBeds.visible=!accessCut&&!thematic&&above<260
   if(!t.walls)return
@@ -130,10 +131,11 @@ export async function landscape(scene,core,changed){
    const floor=ground(x,z,400,40,'tiles/'+q.id+'.png',-.045)
    root.add(floor);streets(a,root,y)
    const garden=props.garden(q.id);if(garden)root.add(garden)
+   const forecourt=q.id==='-2_0'?props.garden(q.id,'forecourt'):null;if(forecourt)root.add(forecourt)
    const laneBeds=q.id==='-2_0'?props.garden(q.id,true):null;if(laneBeds)root.add(laneBeds)
    let ext=a.b.filter(b=>!b.core&&!assembly.add(root,b,houses))
    let walls=null; if(ext.length){const building=houses(ext);root.add(building);walls=building.userData.wallList}
-   layers.add(q.id,plus);scene.add(root);tiles.set(q.id,{plus,root,x,z,walls,garden,laneBeds,mask:atob(a.mask),floor})
+   layers.add(q.id,plus);scene.add(root);tiles.set(q.id,{plus,root,x,z,walls,garden,laneBeds,forecourt,mask:atob(a.mask),floor})
   }catch(e){error=String(e);console.error(e)}
   finally{pending.delete(q.id);loading--;changed();if(!error)pump()}
  }
@@ -161,7 +163,7 @@ export async function landscape(scene,core,changed){
   for(const t of tiles.values())nearby(t,x,z,above)
   const on=expanded&&!thematic&&Math.hypot(x+665.74,z-38.47)>91
   layers.update(p,above,on)
-  props.update(p,above,tiles,thematic,on,yaw,pitch);areas.update(p,above,tiles,thematic,on,accessCut?props.inParking:null)
+  props.update(p,above,tiles,thematic,on,yaw,pitch);areas.update(p,above,tiles,thematic,on,accessCut?props.inParking:null,props.atKosta)
   const radius=far?0:Math.min(1400,335+above*2.6)
   const dist=c=>Math.hypot(Math.max(0,c.bounds[0]-x,x-c.bounds[2]),Math.max(0,c.bounds[1]-z,z-c.bounds[3]))
   core.updateVisibility(p)

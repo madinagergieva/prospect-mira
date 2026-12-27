@@ -39,9 +39,9 @@ export async function district(scene,get,y,changed){
   }
   revision++
  }
- function update(p,h,tiles,theme,on,lot=null){
+ function update(p,h,tiles,theme,on,lot=null,forecourt=false){
   let ix=Math.floor(p.x/400),iz=Math.floor(p.z/400)
-  const stamp=[Math.floor(p.x/3),Math.floor(p.z/3),Math.floor(h/5),revision,theme,fine,on,!!lot,tiles.size].join('/')
+  const stamp=[Math.floor(p.x/3),Math.floor(p.z/3),Math.floor(h/5),revision,theme,fine,on,!!lot,forecourt,tiles.size].join('/')
   if(stamp===last)return
   last=stamp
   const queue=[],batches=new Map()
@@ -63,6 +63,7 @@ export async function district(scene,get,y,changed){
    }
    for(const row of items[k]||[]){
     const [name,x,z]=row,d=Math.hypot(x-p.x,z-p.z,h*.55)
+    if(forecourt&&k==='-2_0'&&/^(blue|daisy|pink)/.test(name)&&x< -732&&lot(x,z))continue
     if(lot&&k==='-2_0'&&/^(bush-|tuft)/.test(name)&&lot(x,z))continue
     const range=name.startsWith('y')?102:/^(bush|blue|tuft|daisy|pink)/.test(name)?42:81
     if(d<range*(fine?1:.64))queue.push([d,row,0])

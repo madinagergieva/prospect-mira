@@ -150,8 +150,8 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
   if(!filter){
    let m=q.match(/^(?:ул(?:ица)?[. ]+)?(нальчикская|карла маркса|(?:проспект )?коста)(?: ул(?:ица)?[.]?)? (9|11|13|33|35|37|134)$/u)
    if(m){
-    let idx={'нальчикская':{'9':16,'11':13,'13':13},'карла маркса':{'33':16,'35':16,'37':16},'коста':{'134':15}}[m[1].replace('проспект ','')]?.[m[2]]
-    if(idx){add(['Нальчикская','Карла Маркса','Проспект Коста'][idx===15?2:m[1]==='карла маркса'?1:0]+', '+m[2],'Обзор участка · реконструкция',()=>jump(idx));hits.scrollTop=0;return}
+    let idx={'нальчикская':{'9':16,'11':19,'13':20},'карла маркса':{'33':25,'35':26,'37':27},'коста':{'134':21}}[m[1].replace('проспект ','')]?.[m[2]]
+    if(idx){add(['Нальчикская','Карла Маркса','Проспект Коста'][idx===21?2:m[1]==='карла маркса'?1:0]+', '+m[2],'Обзор участка · реконструкция',()=>jump(idx));hits.scrollTop=0;return}
    }
   }
   const exact=!filter&&version>=185&&q.match(/^(?:ул(?:ица)?[. ]+)?алагирская(?: ул(?:ица)?[.]?)? (24|26|28|28а|28a)$/u)
@@ -267,17 +267,17 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  }
  // Distinct render layers for pilot revisions. The source masks are restored synchronously before each switch.
  const env={scene,land,core,world,phi,sky,sun,daylight,mountain,renderer}
- const [previous,pilot,prior184,prior185,prior186,current]=await Promise.all(['v18','v183','v184','v185','v186','v187'].map(async name=>(await import('./'+name+'/block.js')).alagir(env)))
+ const [previous,pilot,prior184,prior185,prior186,prior187,prior188,current]=await Promise.all(['v18','v183','v184','v185','v186','v187','v188','v189'].map(async name=>(await import('./'+name+'/block.js')).alagir(env)))
  let isDay=false,isNight=false
  function switchTo(n){
-  if(![17,18,183,184,185,186,187].includes(n))return
+  if(![17,18,183,184,185,186,187,188,189].includes(n))return
   if(block&&n>=185&&version>=185&&n!==version){
-   const next=n===187?current:n===186?prior186:prior185
+   const next=n===189?current:n===188?prior188:n===187?prior187:n===186?prior186:prior185
    next.swing(block.isOpen())
    next.banner.visible=block.banner.visible
   }
   if(block)block.apply(false)
-  version=n;block=n===187?current:n===186?prior186:n===185?prior185:n===184?prior184:n===183?pilot:previous
+  version=n;block=n===189?current:n===188?prior188:n===187?prior187:n===186?prior186:n===185?prior185:n===184?prior184:n===183?pilot:previous
   lighting(isNight?'night':isDay?'day':'sunset');block.apply(n!==17)
   land.ramp185(n>=185)
   canvas.style.backgroundColor=isNight&&n!==17?'#120c47':''
@@ -307,17 +307,17 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  }
 
  const initial=Number(new URLSearchParams(location.search).get('site')??0)
- site(sites181[initial]?initial:0,initial===1?1:0);switchTo(187)
+ site(sites181[initial]?initial:0,initial===1?1:0);switchTo(189)
  
- document.title='Проспект Мира · Владикавказ · v18.7'
+ document.title='Проспект Мира · Владикавказ · v18.9'
  ui.id='area18'
  ui.innerHTML=`<header><button class="seal" id="places" aria-controls="finder" aria-expanded="false" aria-label="Выбрать место или найти адрес" title="По городу · P"><svg width="37" height="32" viewBox="0 0 37 32" fill="none" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fcb681" d="M12 2h12v3h4v4h3v11H5V9h3V5h4z"/><path fill="#e58e7a" d="M5 11h26v9H5z"/><path fill="#ab95cb" d="M0 22v-7h4v-3h3v4h5v-3h4v-3h3V7h3v3h3v3h3v3h5v-2h4v8z"/><path fill="#695575" d="M0 26V15h4v2h5v-4h3v-3h2v3h3v4h4v-2h3v-3h3v4h5v3h5v7z"/><path fill="#f9be8f" d="M0 27h37v2H0zM9 31h19v1H9z"/></svg><div><small>ВЫБРАТЬ МЕСТО</small><span id="placeName"></span></div><svg class="down" width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="m2 2 5.5 5.5L13 2" stroke="currentColor" stroke-width="2"/></svg></button>
- <div class="variants" role="group" aria-label="Сборка"><button data-v="17" title="Сборка 17">v17</button><button data-v="18" title="Исходный город">v18.1</button><button data-v="183" title="Алагирская, 24–28">v18.3</button><button data-v="184" title="Проверка уличных фасадов">v18.4</button><button data-v="185" title="Проверка двора">v18.5</button><button data-v="186" title="Реконструкция двора">v18.6</button><button data-v="187" title="Весь квартал">v18.7</button></div></header>
+ <div class="variants" role="group" aria-label="Сборка"><button data-v="17" title="Сборка 17">v17</button><button data-v="18" title="Исходный город">v18.1</button><button data-v="183" title="Алагирская, 24–28">v18.3</button><button data-v="184" title="Проверка уличных фасадов">v18.4</button><button data-v="185" title="Проверка двора">v18.5</button><button data-v="186" title="Реконструкция двора">v18.6</button><button data-v="187" title="Весь квартал">v18.7</button><button data-v="188" title="Нальчикская и проспект Коста">v18.8</button><button data-v="189" title="Карла Маркса и двор Нальчикской">v18.9</button></div></header>
  <div id="options184"><button id="key185" title="Открыть или закрыть калитку · K">Калитка</button><button id="number26" title="Сравнить привязки дома № 26 · N">№ 26 <b>?</b></button><button id="period184" title="Вывеска на панораме 2024 года · B" aria-pressed="false">Вывеска · 2024</button></div>
  <section id="help18" hidden><b>Прогулка по городу</b><button aria-label="Закрыть" id="close18">×</button>
- <dl><dt>I · O</dt><dd>Квартал и Нальчикская</dd><dt>T · Y</dt><dd>Северный двор и универмаг</dd><dt>G · Z · X</dt><dd>Восток, план, юг</dd><dt>P</dt><dd>Места и поиск по адресу</dd><dt>Home</dt><dd>На Алагирскую</dd><dt>W A S D</dt><dd>Идти</dd><dt>Shift</dt><dd>Ускориться</dd><dt>Мышь</dt><dd>Зажать и осмотреться</dd><dt>Колесо</dt><dd>Приблизить или отдалить</dd><dt>F</dt><dd>Взлететь или спуститься</dd><dt>Q / E</dt><dd>Ниже / выше в полёте</dd><dt>1 · 2 · 3</dt><dd>Вернуть ракурс</dd><dt>4</dt><dd>К воротам № 24</dd><dt>K</dt><dd>Калитка слева</dd><dt>9 · 0</dt><dd>Корпус B вблизи и сверху</dd><dt>J · U</dt><dd>Дворовые двери № 28 и № 24</dd><dt>7 · 8</dt><dd>Ограда и стена</dd><dt>L</dt><dd>День, ночь, закат</dd><dt>V</dt><dd>Сравнить 18.6 и 18.7</dd><dt>H</dt><dd>Скрыть или вернуть панели</dd></dl>
+ <dl><dt>R · C</dt><dd>Нальчикская, 11 и 13</dd><dt>M · Y</dt><dd>Коста, 134 и вход</dd><dt>I · O</dt><dd>Квартал и Нальчикская</dd><dt>T</dt><dd>Двор Нальчикской · обзор, 13, 11</dd><dt>G</dt><dd>Карла Маркса · 33, 35, 37</dd><dt>Z · X</dt><dd>План и юг</dd><dt>P</dt><dd>Места и поиск по адресу</dd><dt>Home</dt><dd>На Алагирскую</dd><dt>W A S D</dt><dd>Идти</dd><dt>Shift</dt><dd>Ускориться</dd><dt>Мышь</dt><dd>Зажать и осмотреться</dd><dt>Колесо</dt><dd>Приблизить или отдалить</dd><dt>F</dt><dd>Взлететь или спуститься</dd><dt>Q / E</dt><dd>Ниже / выше в полёте</dd><dt>1 · 2 · 3</dt><dd>Вернуть ракурс</dd><dt>4</dt><dd>К воротам № 24</dd><dt>K</dt><dd>Калитка слева</dd><dt>9 · 0</dt><dd>Корпус B вблизи и сверху</dd><dt>J · U</dt><dd>Дворовые двери № 28 и № 24</dd><dt>7 · 8</dt><dd>Ограда и стена</dd><dt>L</dt><dd>День, ночь, закат</dd><dt>V</dt><dd>Сравнить 18.8 и 18.9</dd><dt>H</dt><dd>Скрыть или вернуть панели</dd></dl>
  <p>Границы дворов и фасады соседей показаны условно. Вид корпуса B и низкого объёма у № 28А условный. Точка адреса № 26 пока не подтверждена.</p><p>Нажмите 4, затем K. Удерживайте W, чтобы войти через левую калитку. Справа расположен спуск. Путь пешком показан условно. Клавиша 5 показывает № 28, 6 — встречную сторону. B включает вывеску 2024 года. N открывает схему № 26.</p>
- <p>I · Обзор квартала　O · Нальчикская　T · Двор　V · Сравнение версий</p></section>
+ <p>G · Карла Маркса　T · Двор Нальчикской　V · Сравнить версии　L · Свет</p></section>
  <div id="below"><span id="height18" role="status"></span>
  <div class="vList" role="group" aria-label="Ракурс"><button data-p="0"><i>1</i><span id="first181">Улица</span></button><button data-p="3" title="К воротам дома № 24"><i>4</i>Ворота</button><button data-p="4" title="Перед тремя дверями"><i>5</i>№ 28</button><button data-p="8" title="Вероятный № 26. Облик условный"><i>9</i>Корпус B</button><button data-p="1"><i>2</i>Двор</button><button data-p="12" title="Квартал от Нальчикской"><i>I</i>Квартал</button><button data-p="2"><i>3</i>Сверху</button></div>
  <div class="pilotTools"><button id="light183" title="Сменить освещение · L" aria-label="Сменить освещение">Закат</button><button id="info18" title="Управление" aria-expanded="false" aria-controls="help18">?</button></div></div>`
@@ -348,7 +348,15 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  const rearViews=[[-34.82, 1.72, -12.49, -26.36, 3.54, -21.1, 70], [-44.32, 25.9, -41.41, -18.74, 2, -17.25, 56], [-26.11, 1.72, -14.74, -28.17, 2.54, -8.22, 72], [-2.63, 1.72, -15.66, -5.22, 2.36, -8.28, 71]]
  function jump(i){
   currentSearch="";manualLook=false;panelState(false)
-  if(i>=12&&i<=18){
+  if(i>=25&&i<=29){
+   area=0;pose([[59.869, 1.72, 12.572, 53.054, 3.485, 5.254, 66], [65.653, 1.72, -40.867, 57.468, 3.485, -35.122, 66], [54.419, 1.72, -73.442, 50.862, 3.485, -64.096, 66], [-36.5, 1.72, -37.4, -30.83, 3.78, -48, 66], [-21, 1.72, -38, -14, 3.32, -49, 66]][i-25]);selected=i
+   currentSearch=['Карла Маркса, 33','Карла Маркса, 35','Карла Маркса, 37','Нальчикская, 13 · двор','Нальчикская, 11 · двор'][i-25]
+  }
+  else if(i>=19&&i<=24){
+   area=0;pose([[-28.157, 1.72, -71.756, -21.767, 3.48, -64.064, 58], [-28.157, 1.72, -71.756, -34.8, 3.48, -64.28, 58], [-115, 1.72, 8, -99, 6, -14, 62], [-111.5, 1.72, -11.2, -99, 3.54, -11.2, 58], [-120, 1.72, -74, -100, 9, -45, 60], [-149, 43, -65, -90, 8, -17, 56]][i-19]);selected=i
+   currentSearch=['Нальчикская, 11','Нальчикская, 13','Коста, 134 · с проспекта','Коста, 134 · вход','Коста, 134 · угол','Коста, 134 · сверху'][i-19]
+  }
+  else if(i>=12&&i<=18){
    area=0;pose([[-54, 45, -98, -24, 14, -38, 64], [-57, 1.72, -78, -25, 13, -63, 68], [-46, 1.72, -34, -13, 10, -49, 66], [-59, 1.72, 7, -58, 7, -44, 59], [16, 32, -14, 21, 6, -54, 61], [-22, 138, -26, -22, 0, -26.001, 49], [13, 106, 88, -22, 4, -25, 54]][i-12]);selected=i
    currentSearch=['Квартал · север','Нальчикская, 11 и 13','Северный двор','Вдоль универмага','Карла Маркса','Квартал · план','Квартал · юг'][i-12]
   }
@@ -443,9 +451,9 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
   if(e.code==='KeyP'&&!e.repeat){e.preventDefault();places.click();return}
   if(!finder.hidden)return
   if(e.code==='KeyH'&&!e.repeat){ui.hidden=!ui.hidden;document.querySelector('#osm').hidden=ui.hidden;return}
-  const viewKey={KeyI:12,KeyO:13,KeyT:14,KeyY:15,KeyG:16,KeyZ:17,KeyX:18,Digit9:8,Numpad9:8,Digit0:9,Numpad0:9,KeyJ:10,KeyU:11}[e.code]
+  const viewKey={KeyR:19,KeyC:20,KeyM:21,KeyY:22,KeyI:12,KeyO:13,KeyT:selected===14?28:selected===28?29:14,KeyG:(selected>=25&&selected<27?selected+1:25),KeyZ:17,KeyX:18,Digit9:8,Numpad9:8,Digit0:9,Numpad0:9,KeyJ:10,KeyU:11}[e.code]
   if(viewKey!==undefined&&!e.repeat){jump(viewKey);return}
-  if(e.code==='KeyV'&&!e.repeat){compare(version===187?186:187);return}
+  if(e.code==='KeyV'&&!e.repeat){compare(version===189?188:189);return}
   if(e.code==='KeyK'&&!e.repeat){latch();return}
   if(e.code==='KeyB'&&!e.repeat){banner184();return}
   if(e.code==='KeyN'&&!e.repeat){show26();return}
