@@ -1,3 +1,4 @@
+import {solid15,tidy15} from './v1815/court.js'
 import {elevations} from './v181/elevations.js'
 import {district} from './districts.js'
 import {buildings,facades} from './architecture16.js'
@@ -115,7 +116,7 @@ export async function landscape(scene,core,changed){
  const tileKey=(x,z)=>Math.floor(x/400)+'_'+Math.floor(z/400)
  let accessCut=null
  function collision(x,z){
-  if(bridge.wall(x,z))return 1
+  if(solid15(x,z)||bridge.wall(x,z))return 1
   if(x<=-7599||x>=4399||z<=-8399||z>=3599)return 1
   const t=tiles.get(tileKey(x,z));if(!t)return 2
   const n=Math.floor((z-t.z)*2)*800+Math.floor((x-t.x)*2)
@@ -140,6 +141,7 @@ export async function landscape(scene,core,changed){
    const forecourt=q.id==='-2_0'?props.garden(q.id,'forecourt'):null;if(forecourt)root.add(forecourt)
    const laneBeds=q.id==='-2_0'?props.garden(q.id,true):null;if(laneBeds)root.add(laneBeds)
    const homes14=[]
+   if(q.id==='-10_-6')tidy15(plus)
    cleanup(plus)
    for(const b of a.b)if(profiles[b.id]){
     const h=residence(b,y);h.userData.light(night14);homes14.push(h);root.add(h)

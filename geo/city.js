@@ -131,7 +131,14 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
   keys={};p.set(x,land.y(x,z)+h,z);yaw=a;pitch=b;note=title;camera.fov=57;camera.updateProjectionMatrix();dirty=true
   nav.querySelectorAll('button.view').forEach(el=>el.classList.remove('active'))
  }
+ const views15=[[-3809.03, 1.72, -2098.11, -3803.03, 6.45, -2080.11, 62], [-3784.13, 1.72, -2083.31, -3787.73, 3.23, -2072.11, 64], [-3783.03, 1.72, -2037.11, -3793.03, 2.1, -2043.11, 63], [-3761.03, 36, -2111.11, -3798.03, 6, -2066.11, 51]]
+ let position15=-1
+ function see15(i){
+  panelState(false);closeSearch();area=0;selected=-1;position15=i
+  view181(views15[i]);manualLook=true;currentSearch='Цоколаева, 12 · '+['Гаражи','Киоск','Подъезд','Двор'][i]+' · F4';sync18()
+ }
  function focus14(id){
+  if(id==='way/125481081'){see15(0);return true}
   const site=profiles[id]
   if(!site)return false
   area=0;view181(site.view);manualLook=true;currentSearch=site.label;sync18()
@@ -155,7 +162,7 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
   const q=normalize(input.value)
   if(q&&!filter)for(const [id,b]of Object.entries(profiles)){
    if(q&&!(normalize(b.label).includes(q)||q===normalize(id)))continue
-   add(b.label,'v18.14 · '+b.levels.join(' / ')+' эт. · сверка',()=>focus14(id))
+   add(b.label,(id==='way/125481081'?'v18.15 · ':'v18.14 · ')+b.levels.join(' / ')+' эт. · сверка',()=>focus14(id))
   }
   function add(top,sub,fn){const b=button(top,fn,hits);const a=document.createElement('small');a.textContent=sub;b.append(a)}
   // Put an exact pilot address ahead of the generic block result. No edits to city records.
@@ -251,6 +258,7 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  window.onresize=()=>{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();dirty=true}
  window.onresize();
 
+ let baseBias15=null
  const capture=location.search.includes('record')
  const phi=.4073397618113286, c18=Math.cos(phi),s18=Math.sin(phi)
  const world=(x,z)=>[-665.74+c18*x+s18*z,38.47-s18*x+c18*z]
@@ -332,15 +340,15 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  const initial=Number(new URLSearchParams(location.search).get('site')??0)
  site(sites181[initial]?initial:0,initial===1?1:0);switchTo(1811)
  
- document.title='Проспект Мира · Владикавказ · v18.14'
+ document.title='Проспект Мира · Владикавказ · v18.15'
  ui.id='area18'
  ui.innerHTML=`<header><button class="seal" id="places" aria-controls="finder" aria-expanded="false" aria-label="Выбрать место или найти адрес" title="По городу · P"><svg width="37" height="32" viewBox="0 0 37 32" fill="none" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fcb681" d="M12 2h12v3h4v4h3v11H5V9h3V5h4z"/><path fill="#e58e7a" d="M5 11h26v9H5z"/><path fill="#ab95cb" d="M0 22v-7h4v-3h3v4h5v-3h4v-3h3V7h3v3h3v3h3v3h5v-2h4v8z"/><path fill="#695575" d="M0 26V15h4v2h5v-4h3v-3h2v3h3v4h4v-2h3v-3h3v4h5v3h5v7z"/><path fill="#f9be8f" d="M0 27h37v2H0zM9 31h19v1H9z"/></svg><div><small>ВЫБРАТЬ МЕСТО</small><span id="placeName"></span></div><svg class="down" width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="m2 2 5.5 5.5L13 2" stroke="currentColor" stroke-width="2"/></svg></button>
- <div class="variants" role="group" aria-label="Сборка"><button data-v="17" title="Сборка 17">v17</button><button data-v="18" title="Исходный город">v18.1</button><button data-v="183" title="Алагирская, 24–28">v18.3</button><button data-v="184" title="Проверка уличных фасадов">v18.4</button><button data-v="185" title="Проверка двора">v18.5</button><button data-v="186" title="Реконструкция двора">v18.6</button><button data-v="187" title="Весь квартал">v18.7</button><button data-v="188" title="Нальчикская и проспект Коста">v18.8</button><button data-v="189" title="Карла Маркса и двор Нальчикской">v18.9</button><button data-v="1810" title="Улица и магазин">v18.10</button><button data-v="1811" title="Карта достоверности · F2">v18.14</button></div></header>
+ <div class="variants" role="group" aria-label="Сборка"><button data-v="17" title="Сборка 17">v17</button><button data-v="18" title="Исходный город">v18.1</button><button data-v="183" title="Алагирская, 24–28">v18.3</button><button data-v="184" title="Проверка уличных фасадов">v18.4</button><button data-v="185" title="Проверка двора">v18.5</button><button data-v="186" title="Реконструкция двора">v18.6</button><button data-v="187" title="Весь квартал">v18.7</button><button data-v="188" title="Нальчикская и проспект Коста">v18.8</button><button data-v="189" title="Карла Маркса и двор Нальчикской">v18.9</button><button data-v="1810" title="Улица и магазин">v18.10</button><button data-v="1811" title="Карта достоверности · F2">v18.15</button></div></header>
  <div id="options184"><button id="key185" title="Открыть или закрыть калитку · K">Калитка</button><button id="number26" title="Сравнить привязки дома № 26 · N">№ 26 <b>?</b></button><button id="period184" title="Вывеска на панораме 2024 года · B" aria-pressed="false">Вывеска · 2024</button></div>
  <section id="help18" hidden><b>Прогулка по городу</b><button aria-label="Закрыть" id="close18">×</button>
- <dl><dt>R · C</dt><dd>Нальчикская, 11 и 13</dd><dt>M · Y</dt><dd>Коста, 134 и вход</dd><dt>I · O</dt><dd>Квартал и Нальчикская</dd><dt>T</dt><dd>Двор Нальчикской · обзор, 13, 11</dd><dt>G</dt><dd>Карла Маркса · 33, 35, 37, магазин, двор</dd><dt>Z · X</dt><dd>План и юг</dd><dt>P</dt><dd>Места и поиск по адресу</dd><dt>Home</dt><dd>На Алагирскую</dd><dt>W A S D</dt><dd>Идти</dd><dt>Shift</dt><dd>Ускориться</dd><dt>Мышь</dt><dd>Зажать и осмотреться</dd><dt>Колесо</dt><dd>Приблизить или отдалить</dd><dt>F</dt><dd>Взлететь или спуститься</dd><dt>Q / E</dt><dd>Ниже / выше в полёте</dd><dt>1 · 2 · 3</dt><dd>Вернуть ракурс</dd><dt>4</dt><dd>К воротам № 24</dd><dt>K</dt><dd>Калитка слева</dd><dt>9 · 0</dt><dd>Корпус B вблизи и сверху</dd><dt>J · U</dt><dd>Дворовые двери № 28 и № 24</dd><dt>7 · 8</dt><dd>Ограда и стена</dd><dt>L</dt><dd>День, ночь, закат</dd><dt>V</dt><dd>Сравнить 18.10 и 18.14</dd><dt>H</dt><dd>Скрыть или вернуть панели</dd></dl>
+ <dl><dt>F4</dt><dd>Цоколаева, 12 · 4 вида</dd><dt>R · C</dt><dd>Нальчикская, 11 и 13</dd><dt>M · Y</dt><dd>Коста, 134 и вход</dd><dt>I · O</dt><dd>Квартал и Нальчикская</dd><dt>T</dt><dd>Двор Нальчикской · обзор, 13, 11</dd><dt>G</dt><dd>Карла Маркса · 33, 35, 37, магазин, двор</dd><dt>Z · X</dt><dd>План и юг</dd><dt>P</dt><dd>Места и поиск по адресу</dd><dt>Home</dt><dd>На Алагирскую</dd><dt>W A S D</dt><dd>Идти</dd><dt>Shift</dt><dd>Ускориться</dd><dt>Мышь</dt><dd>Зажать и осмотреться</dd><dt>Колесо</dt><dd>Приблизить или отдалить</dd><dt>F</dt><dd>Взлететь или спуститься</dd><dt>Q / E</dt><dd>Ниже / выше в полёте</dd><dt>1 · 2 · 3</dt><dd>Вернуть ракурс</dd><dt>4</dt><dd>К воротам № 24</dd><dt>K</dt><dd>Калитка слева</dd><dt>9 · 0</dt><dd>Корпус B вблизи и сверху</dd><dt>J · U</dt><dd>Дворовые двери № 28 и № 24</dd><dt>7 · 8</dt><dd>Ограда и стена</dd><dt>L</dt><dd>День, ночь, закат</dd><dt>V</dt><dd>Алагирская · 18.10 и 18.11</dd><dt>H</dt><dd>Скрыть или вернуть панели</dd></dl>
  <p>Границы дворов и фасады соседей показаны условно. Вид корпуса B и низкого объёма у № 28А условный. Точка адреса № 26 пока не подтверждена.</p><p>Нажмите 4, затем K. Удерживайте W, чтобы войти через левую калитку. Справа расположен спуск. Путь пешком показан условно. Клавиша 5 показывает № 28, 6 — встречную сторону. B включает вывеску 2024 года. N открывает схему № 26.</p>
- <a href="./audit.html" target="_blank" rel="noopener">Карта достоверности · F2 ↗</a>　　<a href="./compare14.html" target="_blank" rel="noopener">11 домов · F3 ↗</a></section>
+ <a href="./audit.html" target="_blank" rel="noopener">Карта достоверности · F2 ↗</a>　　<a href="./compare15.html" target="_blank" rel="noopener">Цоколаева, 12 · F3 ↗</a>　<a href="./compare14.html" target="_blank" rel="noopener">11 домов · v18.14 ↗</a></section>
  <div id="below"><span id="height18" role="status"></span>
  <div class="vList" role="group" aria-label="Ракурс"><button data-p="0"><i>1</i><span id="first181">Улица</span></button><button data-p="3" title="К воротам дома № 24"><i>4</i>Ворота</button><button data-p="4" title="Перед тремя дверями"><i>5</i>№ 28</button><button data-p="8" title="Вероятный № 26. Облик условный"><i>9</i>Корпус B</button><button data-p="1"><i>2</i>Двор</button><button data-p="12" title="Квартал от Нальчикской"><i>I</i>Квартал</button><button data-p="2"><i>3</i>Сверху</button></div>
  <div class="pilotTools"><button id="light183" title="Сменить освещение · L" aria-label="Сменить освещение">Закат</button><button id="info18" title="Управление" aria-expanded="false" aria-controls="help18">?</button></div></div>`
@@ -485,7 +493,8 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  const auditId=new URLSearchParams(location.search).get('audit')
  const onkeys=window.onkeydown
  window.onkeydown=e=>{
-  if(e.code==='F3'&&!e.repeat){e.preventDefault();window.open('./compare14.html','_blank','noopener');return}
+  if(e.code==='F4'&&!e.repeat&&!e.altKey){e.preventDefault();see15((position15+1)%4);return}
+  if(e.code==='F3'&&!e.repeat){e.preventDefault();window.open('./compare15.html','_blank','noopener');return}
   if(e.code==='F2'&&!e.repeat){
    e.preventDefault()
    window.open('./audit.html'+(auditId?'?id='+encodeURIComponent(auditId):''),'_blank','noopener')
@@ -575,6 +584,8 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
     mountain.material.uniforms.dusk.value=Number(timeOfDay==='sunset')
     mountain.material.uniforms.night.value=Number(timeOfDay==='night')
    }
+   const close15=Math.hypot(p.x+3799.03,p.z+2049.11)<105
+   if(close15){baseBias15??=[sun.shadow.normalBias,sun.shadow.bias];sun.shadow.normalBias=.32;sun.shadow.bias=-.00136}else if(baseBias15){[sun.shadow.normalBias,sun.shadow.bias]=baseBias15;baseBias15=null}
    sun.castShadow=above<135;block.frame(yaw,pitch,above,p)
    if(isNight&&version!==17){
     sun.intensity=.31

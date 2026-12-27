@@ -64,6 +64,7 @@ export async function district(scene,get,y,changed){
     if(d<range*(fine?1:.64))queue.push([d+.15,row,0,true])
    }
    for(const row of items[k]||[]){
+    if(k==='-10_-6'&&row[0]==='y1'&&row[1]===-3803.5&&row[2]===-2088.5)continue
     const [name,x,z]=row,d=Math.hypot(x-p.x,z-p.z,h*.55)
     if(forecourt&&k==='-2_0'&&/^(blue|daisy|pink)/.test(name)&&x< -732&&lot(x,z))continue
     if(lot&&k==='-2_0'&&/^(bush-|tuft)/.test(name)&&lot(x,z))continue

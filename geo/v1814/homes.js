@@ -1,3 +1,4 @@
+import {court,lower,lamps15} from '../v1815/court.js'
 // Address overrides. Coordinates are always supplied by the original OSM polygon.
 // Edge order is clockwise in X/Z, the local Z of a kit wall points outwards.
 import {three as T} from '../../city/three.js'
@@ -95,11 +96,14 @@ export function residence(b,y){
      }
     }
     for(let f=0;f<N;f++){
+     const marker=[xyz.length,idx.length,lit.length]
      const B=.38+f*rise
      strip(2.05,B,4.1,.035,.095,stone)
      strip(5.18,B+1,.98,1.52,.1,light)
      strip(5.18,B+1.06,.83,1.38,.13,choose(glass.slice(0,4)),null,rnd()<.36)
      for(let k=0;k<2;k++)cage((k?.815:.475)*L,B+1.04,5.6,1.52,.96,!f?2:rnd()<.31?0:1)
+     // Keep the 18.14 random sequence and upper storeys identical.
+     if(f===0){xyz.length=rgb.length=marker[0];idx.length=marker[1];lit.length=marker[2];lower(j,L,strip)}
     }
     strip(3.12,H,6.17,.92,.11,band,-3.24);strip(3.12,H+.92,6.3,.12,.19,stone,-3.28)
     continue
@@ -181,6 +185,7 @@ export function residence(b,y){
    }
   }
  }
+ if(i===0){court(y,face);g.name='18.15 / '+b.id}
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(xyz),3));geo.setAttribute('color',new T.BufferAttribute(Float32Array.from(rgb),3));geo.setIndex(idx)
  geo.computeVertexNormals();geo.computeBoundingSphere()
@@ -188,10 +193,26 @@ export function residence(b,y){
  const mesh=new T.Mesh(geo,mat)
  mesh.castShadow=mesh.receiveShadow=true;mesh.name=g.name+' / '+d.label;g.add(mesh)
  g.userData.profile={id:b.id,levels:d.levels,top:roofHeights,windows:lit.length}
+ if(i===0){
+  // Small luminous pieces only. No additional light passes or textures.
+  const plates=[]
+  for(const k of lit){
+   const x=xyz[k*3]+3799.03,h=xyz[k*3+1]-base,z=xyz[k*3+2]+2049.11
+   if((z< -16&&h>3.9)||(z< -26&&x>13&&h>1.17&&h<2.8)||(x>5&&x<10&&z>8.6&&z<11&&h>2.6&&h<2.78))
+    plates.push(k,k+1,k+2,k,k+2,k+3)
+  }
+  const geoL=new T.BufferGeometry()
+  geoL.setAttribute('position',geo.attributes.position)
+  geoL.setIndex(plates);geoL.computeVertexNormals()
+  const lamp=new T.Mesh(geoL,new T.MeshStandardMaterial({color:0x221814,emissive:0xffc073,emissiveIntensity:1.55,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
+  lamp.visible=false;lamp.name='Цоколаева, 12 · освещение';g.add(lamp)
+ }
  const attr=geo.attributes.color,day=attr.array.slice(),night=new T.Color('#ffcb82')
  g.userData.light=on=>{
+  if(i===0)g.children[1].visible=on
   attr.array.set(day)
   if(on)for(const start of lit)for(let k=0;k<4;k++)attr.setXYZ(start+k,night.r*3.2,night.g*2.7,night.b*2)
+  if(i===0&&on)lamps15(geo.attributes.position,attr)
   attr.needsUpdate=true
  }
  return g
