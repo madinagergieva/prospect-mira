@@ -1,0 +1,2 @@
+import {create,physics} from '../museum128.js';
+export default {...{"key": "park128", "edge": [[-38.47, -155.64], [-43.49, -191.96]], "osm": "way/1409291230", "adjoining": ["way/1409291231"], "ownShell": true, "displayOutline": [[-37, -155], [-42, -193], [-48, -192], [-43, -154], [-37, -155]], "h": 9.6, "refs": "077–081", "wall": "#fff9ed", "trim": "#fff8e4", "style": "museum128"},build:create,addPhysics:physics};

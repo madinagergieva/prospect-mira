@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru" data-await="Владикавказ  ·  Загружаем квартал…">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#142b35" />
+    <link rel="icon" type="image/svg+xml" href="./welcome/mark.svg" />
+    <title>Проспект Мира · Алагирская · 18.7</title>
+    <meta name="description" content="Прогуляйтесь по проспекту Мира, познакомьтесь с местным жителем и откройте истории Владикавказа. Интерактивная 3D-прогулка в браузере." />
+    <!-- Resolve direct and transitive imports to the same lighting revision. -->
+    <script src="./loader.js"></script><script src="./geo/coordinates.js"></script><script type="importmap">
+    {
+      "imports": {
+        "./city/sites/mira45.js": "./city/sites/mira45.js?v=gadiev-6",
+        "./city/sites/mira47.js": "./city/sites/mira47.js?v=gadiev-6",
+        "./city/gadiev-block.js": "./city/gadiev-block.js?v=gadiev-6",
+        "./city/gadiev.js": "./city/gadiev.js?v=gadiev-6",
+        "./city/environment/stolovaya.js": "./city/environment/stolovaya.js?v=avenue-3",
+        "./city/street/promenade.js": "./city/street/promenade.js?v=lawns-5",
+        "./city/street/lawns.js": "./city/street/lawns.js?v=lawns-5",
+        "./city/street/kirova.js": "./city/street/kirova.js?v=kirova-4",
+        "./city/street/lanterns.js": "./city/street/lanterns.js?v=avenue-3",
+        "./city/corner55.js": "./city/corner55.js?v=facades-2",
+        "./city/environment/illuminations.js": "./city/environment/illuminations.js?v=facades-2",
+        "./city/environment/sky.js": "./city/environment/sky.js?v=facades-2",
+        "./city/environment/weather.js": "./city/environment/weather.js?v=kirova-4",
+        "./city/gau.js": "./city/gau.js?v=facades-2",
+        "./city/lenin-square.js": "./city/lenin-square.js?v=facades-2",
+        "./city/literary-common.js": "./city/literary-common.js?v=facades-2",
+        "./city/pilot.js": "./city/pilot.js?v=facades-2"
+      }
+    }
+    </script>
+    <script type="module" crossorigin src="./geography.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-B0k_xZFU.js">
+    <link rel="modulepreload" crossorigin href="./assets/physics-BR_-CEU_.js">
+    <link rel="stylesheet" crossorigin href="./assets/game-louIxhkX.css">
+    <link rel="stylesheet" href="./welcome/fonts.css">
+    <link rel="stylesheet" href="./welcome/menu.css">
+    <style>
+      #cycle-weather{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:139px}
+      #cycle-weather svg{width:18px;height:18px;stroke:#ffe0a2;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+      #cycle-weather kbd{padding:2px 4px;font-size:10px}
+      #cycle-weather:focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
+      html.touch-ui #cycle-weather kbd{display:none}
+      html.touch-ui #cycle-weather{min-width:44px}
+      @media(max-width:680px){
+        #cycle-weather{min-width:44px}
+        #weather-name,#cycle-weather kbd{display:none}
+      }
+    </style>
+  <style>body.clean[data-state="playing"] #app>*:not(canvas){display:none!important}</style><style>body[data-view=isometric][data-state=playing] #world{touch-action:none;cursor:grab}body[data-view=isometric][data-state=playing] #world.orbit-dragging{cursor:grabbing}</style><style>
+body.mira-orbit :is(#npc-dialog,#place-card,#import-dialog)::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0d222b22}
+@media(min-width:850px){
+ body.mira-orbit :is(#npc-dialog,#place-card,#import-dialog){box-sizing:border-box;width:min(42vw,520px);margin:auto 2vw auto auto}
+}
+@media(max-width:849px){
+ body.mira-orbit :is(#npc-dialog,#place-card,#import-dialog){box-sizing:border-box;max-height:44dvh;margin:auto auto 2vh}
+}
+</style><link rel="stylesheet" href="./geo/v18/walk.css"><link rel="stylesheet" href="./geo/v187/ui.css"><style>
+html[data-await]::after{content:attr(data-await);display:grid;place-items:center;position:fixed;inset:0;z-index:2147483645;background:linear-gradient(180deg,#342840 0%,#674363 56%,#d7856f 98%);color:#fff4e3;font:500 clamp(20px,3vw,34px)/1.4 playfair-display,Georgia,serif;text-align:center;padding:24px}
+html[data-await]::before{content:'';position:fixed;top:calc(50vh + 50px);left:calc(50% - 74px);width:148px;height:3px;background:linear-gradient(90deg,transparent,#ffdfb4,transparent);background-size:50% 100%;background-repeat:no-repeat;z-index:2147483646;animation:pass18 1.6s ease infinite alternate}
+@keyframes pass18{0%{background-position:0 50%}100%{background-position:100% 50%}}
+</style></head>
+  <body>
+    <main id="app">
+      <canvas id="world" aria-label="Трёхмерный центр Владикавказа по данным OpenStreetMap"></canvas>
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Владикавказ — на стартовый экран">
+          <img src="./welcome/mark.svg" width="40" height="38" alt="">
+          <span>ВЛАДИКАВКАЗ<small>ИСТОРИИ НА ПРОСПЕКТЕ</small></span>
+        </a>
+        <a class="stage" hidden style="pointer-events:auto;color:inherit;text-decoration:none" href="./"><span></span> ПОПРОБОВАТЬ 2D <b>↗</b></a>
+      </header>
+
+      <section id="menu" class="menu" aria-labelledby="menu-title">
+        <div class="intro">
+          <div class="city-sign">
+            <img src="./welcome/mark.svg" width="96" height="86" alt="">
+            <div class="city-name">Владикавказ</div>
+          </div>
+          <h1 id="menu-title">Проспект Мира</h1>
+          <p id="menu-description" class="description">Прогуляйтесь по самой красивой улице Владикавказа и узнайте, какие истории хранят его здания</p>
+          <button id="iso-start" class="iso-start" hidden disabled><span><small>НОВЫЙ РАКУРС</small>Изометрия · проспект Мира</span><span aria-hidden="true">↗</span></button>
+          <div class="menu-actions">
+            <button id="start" class="story-primary" type="button" disabled><span id="start-label">Загружаем прогулку…</span></button>
+            <button id="online-open" class="story-primary" type="button" aria-haspopup="dialog" hidden>Зарегистрироваться</button>
+          </div>
+          <button id="story-start" class="free-start" hidden disabled><span id="story-start-label">Готовим историю…</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <p id="notice" class="notice" role="status" aria-live="polite"></p>
+          <div class="menu-links">
+            <button id="online-login" class="settings-open" type="button" aria-haspopup="dialog" hidden>Войти</button>
+            <button id="settings-open" class="settings-open" type="button" aria-haspopup="dialog" disabled>Настройки</button>
+          </div>
+          <details class="free-options" hidden><summary>Другие места и свободная прогулка</summary><div class="poi-section"><p>ВЫБРАТЬ ТОЧКУ СТАРТА</p><div id="poi-list" class="poi-list" aria-label="Точки старта прогулки"></div><label class="landmark-picker" for="landmark-select"><span>ОРИЕНТИРЫ</span><select id="landmark-select" disabled><option value="">Выбери здание…</option></select></label></div>
+          <button id="visual-showcase" class="visual-showcase" type="button" disabled>На проспект Мира</button>
+          <a id="photo-overview" class="photo-overview-link" href="./">Открыть карту района <span>Места и улицы ↗</span></a></details>
+          <p id="story-menu-status" class="episode-status" hidden>Одна улица. Два фасада. Ваша первая история.</p>
+          <p id="story-save-note" class="episode-save" hidden>Прогресс сохраняется в этом браузере</p>
+          <details class="extra-tours" hidden><summary>Длинный маршрут к Тереку</summary><aside class="tour-menu extra-tour" aria-labelledby="tour-title">
+          <p class="tour-eyebrow">ПРОГУЛОЧНЫЙ МАРШРУТ</p><h2 id="tour-title">От площади к Тереку</h2>
+          <p id="tour-summary" class="tour-summary">Готовим маршрут…</p>
+          <p class="tour-instructions">Следуй золотой линии. На отмеченном месте нажми <kbd>E</kbd>, чтобы открыть карточку.</p>
+          <div class="tour-progress-row"><span id="tour-progress-text">Найдено 0 из 6</span><span>ПЕШКОМ</span></div>
+          <progress id="tour-progress" max="6" value="0" aria-label="Посещённые остановки"></progress>
+          <button id="tour-toggle" class="tour-action" disabled>Выбрать маршрут</button>
+          <button id="tour-restart" class="tour-reset" hidden>Начать маршрут заново</button>
+          <details class="tour-checklist"><summary>Остановки маршрута</summary><ol id="tour-stop-list"></ol></details>
+          <p id="tour-save-note" class="tour-save-note">Отметки сохраняются в этом браузере.</p>
+        </aside></details>
+        </div>
+      </section>
+      <div id="touch-controls" aria-label="Сенсорное управление">
+        <div id="touch-stick" role="group" aria-label="Джойстик движения"><span class="touch-cross" aria-hidden="true">＋</span><span id="touch-knob" aria-hidden="true"></span></div>
+        <button id="touch-action" type="button" disabled>Осмотреть</button>
+      </div>
+
+      <div id="crosshair" class="crosshair" hidden aria-hidden="true"></div>
+      <section id="iso-hud" class="iso-hud" hidden aria-label="Управление изометрической прогулкой">
+        <div class="iso-heading"><span>ВЛАДИКАВКАЗ · ПРОГУЛКА</span><strong>Проспект Мира</strong><small>От ГГАУ до здания суда</small></div>
+        <div class="iso-orbit" role="group" aria-label="Поворот камеры"><button id="iso-orbit-left" aria-label="Повернуть камеру влево">↶</button><button id="iso-orbit-drag" aria-label="Потяните для поворота и наклона камеры" title="Потяните для вращения камеры">✥<small>ВРАЩАТЬ</small></button><button id="iso-orbit-right" aria-label="Повернуть камеру вправо">↷</button></div>
+        <div class="iso-guide"><span><kbd>W A S D</kbd> / стрелки — идти</span><span><kbd>Shift</kbd> — бег</span><span>ПКМ — обзор · C — за спину</span><span>Колесо — масштаб</span><span><kbd>E</kbd> — осмотреть / трамвай</span><span><kbd>Esc</kbd> — пауза</span></div>
+      </section>
+      <div id="walk-tools" class="iso-tools" role="group" aria-label="Управление прогулкой" hidden>
+        <button id="iso-zoom-in" type="button" aria-label="Приблизить">+</button>
+        <button id="iso-zoom-out" type="button" aria-label="Отдалить">−</button>
+        <button id="cycle-weather" type="button" aria-keyshortcuts="G" title="Сменить погоду (G)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="weather-glyph"/></svg>
+          <span id="weather-name" aria-live="polite">Без осадков</span><kbd aria-hidden="true">G</kbd>
+        </button>
+        <button id="iso-reset" type="button" title="Вернуться на площадь (R)">На площадь</button>
+        <button id="view-toggle" type="button" aria-keyshortcuts="V" title="Сменить вид камеры (V)"><span id="view-toggle-label">От первого лица</span><kbd aria-hidden="true">V</kbd></button>
+        <button id="iso-pause" type="button">Пауза</button>
+      </div>
+      <div id="visual-hud" class="visual-hud" hidden><span id="visual-mode-label">ЗАКАТ</span><kbd>T</kbd> свет</div>
+      <aside id="location" class="location" hidden>
+        <span class="location-dot"></span>
+        <div><small>СЕЙЧАС ВЫ ЗДЕСЬ</small><strong id="location-name">Площадь Свободы</strong><span id="location-distance"></span></div>
+      </aside>
+      <aside id="minimap" class="minimap" hidden aria-label="Миникарта текущего места"><div>ЦЕНТР ВЛАДИКАВКАЗА<span>300 м</span></div><canvas id="mini-map-canvas" aria-label="Положение и направление игрока на карте"></canvas></aside>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <output id="online-status" class="online-status" hidden></output>
+      <aside id="tour-hud" class="tour-hud" hidden aria-label="Текущая цель маршрута"><div class="tour-hud-top"><span id="tour-hud-label">СЛЕДУЮЩАЯ ОСТАНОВКА</span><b id="tour-hud-progress">0 / 6</b></div><div class="tour-hud-main"><svg id="tour-direction" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 5 23l9-5 9 5L14 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><div><strong id="tour-hud-title"></strong><span id="tour-hud-distance"></span></div></div></aside>
+      <div id="tour-interact" class="tour-interact" hidden><kbd>E</kbd><div><strong id="tour-interact-name"></strong><span>Осмотреть место</span></div></div>
+      <footer class="bottombar">
+        <span id="walk-hint" hidden><kbd>W A S D</kbd> движение <i>·</i> <kbd>Shift</kbd> бег <i>·</i> <span id="walk-look-hint">Потяните мышью — обзор</span> <i>·</i> <kbd>E</kbd> осмотреть <i>·</i> <kbd>V</kbd> вид сверху <i>·</i> <kbd>Esc</kbd> пауза</span>
+        <span id="roadmap" hidden><a href="./">КАРТА РАЙОНА ↗</a></span>
+        <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>
+      </footer>
+      <output id="diagnostics" class="diagnostics" hidden></output>
+      <dialog id="walk-settings" class="walk-settings" aria-labelledby="settings-title"><h2 id="settings-title">Настройки прогулки</h2><p class="settings-lead">Настрой погоду, время суток, звук и управление.<br/>Во время настройки город стоит на паузе.</p><fieldset><legend>ЗВУК</legend><label class="setting-row" for="settings-muted"><span>Выключить звук</span><input id="settings-muted" type="checkbox"/></label><label class="setting-row" for="settings-volume"><span>Громкость</span><output id="volume-value" for="settings-volume">80%</output></label><input id="settings-volume" type="range" min="0" max="100" step="1" value="80"/><button id="settings-test" class="settings-test">Проверить звук</button><p id="settings-audio-status" class="settings-status" role="status"></p></fieldset><fieldset><legend>УПРАВЛЕНИЕ</legend><label class="setting-row" for="settings-sensitivity"><span>Чувствительность мыши</span><output id="sensitivity-value" for="settings-sensitivity">1,00×</output></label><input id="settings-sensitivity" type="range" min="0.4" max="1.8" step="0.05" value="1"/></fieldset><fieldset><legend>ГРАФИКА</legend><label class="setting-row" for="settings-quality">Качество</label><select id="settings-quality"><option value="low">Экономное</option><option value="balanced" selected>Сбалансированное</option><option value="high">Высокое</option></select><p class="setting-hint">Экономное снижает разрешение и отключает тени и ореолы света.</p></fieldset>
+        <fieldset>
+          <legend>ГОРОД</legend>
+          <label class="setting-row" for="city-life-toggle"><span>Трамвай и прохожие</span><input id="city-life-toggle" type="checkbox" checked disabled></label>
+          <label class="setting-row" for="settings-weather">Погода</label>
+          <select id="settings-weather"><option value="clear">Без осадков</option><option value="rain">Дождь</option><option value="snow">Снег</option></select>
+          <p class="setting-row" id="daylight-label">Время суток</p>
+          <div class="visual-modes" role="group" aria-labelledby="daylight-label">
+            <button type="button" data-visual-mode="day" aria-pressed="true">День</button>
+            <button type="button" data-visual-mode="sunset" aria-pressed="false">Закат</button>
+            <button type="button" data-visual-mode="night" aria-pressed="false">Ночь</button>
+          </div>
+        </fieldset>
+        <button id="visitor-open" class="settings-test" type="button" aria-haspopup="dialog">Персонаж и мои места</button>
+        <p id="settings-save-note" class="settings-storage"></p><div class="settings-actions"><button id="settings-reset" class="settings-reset">Вернуть по умолчанию</button><button id="settings-close" class="settings-done">Готово</button></div></dialog>
+      <dialog id="place-card" class="place-card" aria-labelledby="place-card-title"><p id="place-card-step" class="tour-eyebrow"></p><h2 id="place-card-title"></h2><p id="place-card-subtitle" class="place-card-subtitle"></p><p id="place-card-body"></p><div class="place-card-observe"><span>ПОСМОТРИ ВОКРУГ</span><p id="place-card-look"></p></div><a id="place-card-source" target="_blank" rel="noopener noreferrer"></a><p id="tour-finished" class="tour-finished" hidden>Маршрут пройден. Все шесть остановок найдены.</p><div class="place-card-actions"><button id="place-card-continue" class="tour-action">Дальше по маршруту</button><button id="place-card-menu" class="tour-reset">К меню</button></div></dialog>
+
+      <aside id="story-hud" class="story-hud" hidden aria-label="Текущее задание">
+        <div class="story-hud-top"><span>ИСТОРИИ НА ПРОСПЕКТЕ</span><b id="story-step">1 / 5</b></div>
+        <div class="story-objective-row"><svg id="story-direction" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 3 5 23l9-5 9 5L14 3Z" stroke="currentColor" stroke-width="1.7"/></svg><div><strong id="story-objective"></strong><small id="story-distance"></small></div></div>
+        <progress id="story-progress" max="5" value="0" aria-label="Прогресс истории"></progress>
+      </aside>
+      <div id="story-interact" class="story-interact" hidden><kbd>E</kbd><span id="story-interact-name">Поговорить</span></div>
+      <div id="npc-prompt" class="story-interact" hidden><kbd>E</kbd><span id="npc-prompt-name">Поговорить</span></div>
+      <dialog id="npc-dialog" class="story-dialog" aria-labelledby="npc-name"><p id="npc-role" class="story-dialog-eyebrow"></p><h2 id="npc-name"></h2><p id="npc-text" class="story-dialog-body" aria-live="polite"></p><p id="npc-reference" class="historical-reference" hidden></p><div id="npc-topics" class="story-dialog-actions"></div><div class="story-dialog-actions"><button id="npc-close" type="button" class="story-choice main-choice">Продолжить прогулку</button></div></dialog>
+      <button id="tram-interact" class="story-interact" type="button" hidden style="pointer-events:auto;cursor:pointer"><kbd>E</kbd><span id="tram-interact-label">Сесть в трамвай</span></button>
+      <aside id="ride-hud" class="ride-hud" hidden><small>ПРОГУЛОЧНЫЙ ТРАМВАЙ</small><strong>Следующая — «Музей»</strong><span id="ride-time"></span><progress id="ride-progress" max="1" value="0" aria-label="Прогресс поездки"></progress><p>Осматривайтесь мышью · <kbd>E</kbd> выйти · <kbd>Esc</kbd> пауза</p></aside>
+      <dialog id="story-dialog" class="story-dialog" aria-labelledby="story-dialog-title"><button id="story-dialog-close" class="story-dialog-close" aria-label="Закрыть и открыть меню">×</button><p id="story-dialog-eyebrow" class="story-dialog-eyebrow"></p><h2 id="story-dialog-title"></h2><p id="story-dialog-body" class="story-dialog-body"></p><a id="story-dialog-source" class="story-dialog-source" target="_blank" rel="noopener noreferrer" hidden></a><div id="story-dialog-actions" class="story-dialog-actions"></div></dialog>
+      <noscript>Для прогулки включите JavaScript в браузере.</noscript>
+      <dialog id="online-dialog" class="story-dialog online-dialog" aria-labelledby="online-title">
+        <button class="story-dialog-close" type="button" id="online-close" aria-label="Закрыть">×</button>
+        <h2 id="online-title">Онлайн-прогулка</h2>
+        <form id="online-form">
+          <label for="online-nickname">Ник</label>
+          <input id="online-nickname" name="username" type="text" autocomplete="username" maxlength="24" required>
+          <label for="online-password">Пароль</label>
+          <input id="online-password" name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required>
+          <button id="online-submit" type="submit" class="story-choice main-choice">Войти</button>
+          <button id="online-switch" type="button" class="story-choice">Создать аккаунт</button>
+        </form>
+        <div id="online-account" hidden>
+          <p>Ваш ник — <strong id="online-nickname-display"></strong></p>
+          <div class="online-actions">
+            <button id="online-join" type="button" class="story-choice main-choice">Начать онлайн-прогулку</button>
+            <button id="online-edit" type="button" class="story-choice">Настроить персонажа</button>
+            <button id="online-logout" type="button" class="story-choice">Выйти из аккаунта</button>
+          </div>
+        </div>
+        <p id="online-note" class="online-note" role="status"></p>
+      </dialog>
+      <dialog id="visitor-dialog" class="story-dialog visitor-dialog" aria-labelledby="visitor-title" aria-describedby="visitor-storage">
+        <form id="visitor-form">
+          <button class="story-dialog-close" type="button" id="visitor-close" aria-label="Закрыть профиль">×</button>
+          <h2 id="visitor-title">Персонаж и мои места</h2>
+          <div class="visitor-editor">
+            <canvas id="visitor-preview" width="216" height="240" aria-label="Предпросмотр персонажа в 3D" role="img"></canvas>
+            <div class="visitor-fields">
+              <fieldset>
+                <legend>Тип персонажа</legend>
+                <div id="visitor-avatars" class="visitor-avatars"></div>
+              </fieldset>
+              <label for="visitor-hairstyle">Причёска</label>
+              <select id="visitor-hairstyle" name="hairstyle"></select>
+              <label for="visitor-hair">Цвет волос</label>
+              <select id="visitor-hair" name="hairColor"></select>
+              <label for="visitor-outfit">Одежда</label>
+              <select id="visitor-outfit" name="outfit"></select>
+              <label for="visitor-coat">Цвет одежды</label>
+              <select id="visitor-coat" name="coat"></select>
+              <label id="visitor-name-label" for="visitor-name">Имя (по желанию)</label>
+              <input id="visitor-name" name="name" type="text" autocomplete="off">
+            </div>
+          </div>
+          <p id="visitor-storage" class="visitor-storage"></p>
+          <div class="visitor-actions">
+            <button id="visitor-save" type="submit" class="story-choice main-choice">Сохранить</button>
+            <button type="button" class="story-choice" id="visitor-cancel">Отмена</button>
+          </div>
+        </form>
+        <section class="visitor-journal" aria-labelledby="visitor-journal-title">
+          <h3 id="visitor-journal-title">Мои места</h3>
+          <label for="visitor-place-filter" hidden id="visitor-filter-label">Показать</label>
+          <select id="visitor-place-filter" hidden>
+            <option value="all">Все открытые</option>
+            <option value="favorites">Избранное</option>
+          </select>
+          <p id="visitor-journal-empty" class="visitor-storage">Здесь появятся карточки мест, которые вы откроете на прогулке.</p>
+          <div id="visitor-places"></div>
+        </section>
+      </dialog>
+      <div id="import-interact" class="story-interact" hidden><kbd>E</kbd><div><span id="import-interact-name"></span><small>Осмотреть · можно нажать на значок</small></div></div>
+      <dialog id="import-dialog" class="story-dialog imported-dialog" aria-labelledby="import-title"><button id="import-close" class="story-dialog-close" aria-label="Закрыть и открыть меню">×</button><p id="import-eyebrow" class="story-dialog-eyebrow"></p><h2 id="import-title"></h2><p id="import-address" class="import-address" hidden></p><p id="import-description" class="story-dialog-body"></p><details id="import-details" class="import-details" hidden><summary>Подробнее</summary><div id="import-details-content"></div></details><p id="import-reference" class="historical-reference" hidden></p><div id="import-reference-links" class="import-reference-links" hidden></div><a id="import-source" class="story-dialog-source" target="_blank" rel="noopener noreferrer" hidden></a><div class="story-dialog-actions"><button id="import-favorite" class="story-choice" aria-pressed="false" type="button">В избранное</button><button id="import-continue" class="story-choice main-choice">Продолжить прогулку →</button><button id="import-menu" class="story-choice">Открыть меню</button></div></dialog>
+    </main>
+  </body>
+</html>

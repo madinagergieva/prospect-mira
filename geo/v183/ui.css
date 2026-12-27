@@ -1,0 +1,31 @@
+/* Match original controls. Compact the secondary actions for narrow viewports. */
+#area18 .pilotTools {display:flex;align-items:center;gap:8px}
+#area18 #light183 {background:rgb(40 31 51/.92);border-radius:11px;min-width:76px;min-height:39px;box-shadow:0 0 0 1px #ffefee2e}
+#area18 #light183:hover {background:#76566c}
+#area18 button[hidden] {display:none!important}
+#area18 #height18 {max-width:23vw}
+#area18 #help18 {max-height:calc(100vh - 128px);overflow:auto}
+@media(max-width:910px){
+ #area18 #height18{display:none}
+ #area18 .vList{position:static;transform:none}
+ #area18 button{padding:10px 11px}
+}
+@media(max-width:555px){
+ #area18 .variants button{padding:10px 7px;font-size:12px}
+ #area18 #places>svg:not(.down),#area18 .seal small{display:none}
+ #area18 #places{padding:10px 8px;min-height:45px}
+ #area18 #placeName{max-width:calc(100vw - 245px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #area18 .vList button{padding:10px 7px;font-size:12px}
+ #area18 .pilotTools{gap:4px}
+ #area18 #light183{min-width:53px;padding:8px 7px;font-size:12px}
+ #area18 #info18{width:34px}
+}
+@media(max-width:382px){
+ #area18 #info18{position:absolute;right:2px;bottom:58px}
+ #area18 .vList button{padding:10px 5px}
+ #area18 #placeName{max-width:calc(100vw - 217px);font-size:12px}
+ #area18 .variants button{padding:9px 5px}
+}
+@media(max-width:910px){
+ #area18 #height18.warn{display:block;position:absolute;bottom:57px;max-width:min(310px,calc(100vw - 90px));line-height:1.55}
+}
