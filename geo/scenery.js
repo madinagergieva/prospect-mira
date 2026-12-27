@@ -1,6 +1,7 @@
 import {stem} from './v18/wood.js'
 let alagir18=false
-export function streetDetail(value){alagir18=value}
+let east1810=false
+export function streetDetail(value){east1810=value===1810;alagir18=east1810?188:value}
 import {decode} from './districts.js'
 import {beds} from './gardens.js'
 import {three as T} from '../city/three.js'
@@ -50,7 +51,7 @@ export async function scenery(scene,get,y,changed){
   const focus=on&&h>=15&&h<122?Math.min(83,h/Math.max(.4,Math.tan(-pitch))):0
   const gx=p.x+Math.sin(yaw)*focus,gz=p.z-Math.cos(yaw)*focus
   const ix=Math.floor(p.x/400),iz=Math.floor(p.z/400)
-  const stamp=[Math.floor(p.x/6),Math.floor(p.z/6),Math.floor(h/10),tiles.size,version,theme,alagir18,on,Math.floor(gx/6),Math.floor(gz/6)].join('/')
+  const stamp=[Math.floor(p.x/6),Math.floor(p.z/6),Math.floor(h/10),tiles.size,version,theme,alagir18,east1810,on,Math.floor(gx/6),Math.floor(gz/6)].join('/')
   if(stamp===last)return
   last=stamp
   const byModel=new Map()
@@ -65,6 +66,10 @@ export async function scenery(scene,get,y,changed){
      if(id<=27&&u>-50.7&&u< -38&&v>-31.4&&v< -1.6)continue
     }
     if((alagir18===183||(alagir18===186||alagir18===188))&&k==='-2_0'&&id>=24&&id<=29&&inParking(x,z))continue
+    if(east1810&&((id===24&&k==='-2_0')||(id===27&&k==='-2_-1'))){
+     const u=(x+665.74)*csRef-(z-38.47)*snRef,v=(x+665.74)*snRef+(z-38.47)*csRef
+     if((id===24&&Math.hypot(u-54.24,v-9.66)<.16)||(id===27&&Math.hypot(u-56.3,v+25.91)<.16))continue
+    }
     const d=Math.hypot(p.x-x,p.z-z,h*.6)
     if(d>(id<18?127:id<24?245:id===29?174:300))continue
     const lod=id<24?(d<(id<18?34:68)?id:id+40):id<29&&(focus?Math.hypot(gx-x,gz-z)>34:d>(on?39:29))&&!(alagir18&&Math.hypot(x+665.74,z-38.47)<56)?id+10:id
