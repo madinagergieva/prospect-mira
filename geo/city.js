@@ -267,17 +267,28 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  }
  // Distinct render layers for pilot revisions. The source masks are restored synchronously before each switch.
  const env={scene,land,core,world,phi,sky,sun,daylight,mountain,renderer}
- const [previous,pilot,prior184,prior185,prior186,prior187,prior188,prior189,current]=await Promise.all(['v18','v183','v184','v185','v186','v187','v188','v189','v1810'].map(async name=>(await import('./'+name+'/block.js')).alagir(env)))
+ // Load only the two compared revisions at startup. Older builds are on demand.
+ const revisions=new Map(),loads=new Map()
+ const sourceVersion=n=>n===17?18:n
+ async function prepareRevision(n){
+  const k=sourceVersion(n)
+  if(revisions.has(k))return
+  if(!loads.has(k))loads.set(k,import('./v'+k+'/block.js').then(m=>m.alagir(env))
+    .then(layer=>{revisions.set(k,layer)}).finally(()=>loads.delete(k)))
+  await loads.get(k)
+ }
+ await Promise.all([prepareRevision(1811),prepareRevision(1810)])
  let isDay=false,isNight=false
  function switchTo(n){
-  if(![17,18,183,184,185,186,187,188,189,1810].includes(n))return
+  if(![17,18,183,184,185,186,187,188,189,1810,1811].includes(n))return
+  if(!revisions.has(sourceVersion(n)))return
   if(block&&n>=185&&version>=185&&n!==version){
-   const next=n===1810?current:n===189?prior189:n===188?prior188:n===187?prior187:n===186?prior186:prior185
+   const next=revisions.get(n)
    next.swing(block.isOpen())
    next.banner.visible=block.banner.visible
   }
   if(block)block.apply(false)
-  version=n;block=n===1810?current:n===189?prior189:n===188?prior188:n===187?prior187:n===186?prior186:n===185?prior185:n===184?prior184:n===183?pilot:previous
+  version=n;block=revisions.get(sourceVersion(n))
   lighting(isNight?'night':isDay?'day':'sunset');block.apply(n!==17)
   land.ramp185(n>=185)
   canvas.style.backgroundColor=isNight&&n!==17?'#120c47':''
@@ -307,15 +318,15 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  }
 
  const initial=Number(new URLSearchParams(location.search).get('site')??0)
- site(sites181[initial]?initial:0,initial===1?1:0);switchTo(1810)
+ site(sites181[initial]?initial:0,initial===1?1:0);switchTo(1811)
  
- document.title='Проспект Мира · Владикавказ · v18.10'
+ document.title='Проспект Мира · Владикавказ · v18.11'
  ui.id='area18'
  ui.innerHTML=`<header><button class="seal" id="places" aria-controls="finder" aria-expanded="false" aria-label="Выбрать место или найти адрес" title="По городу · P"><svg width="37" height="32" viewBox="0 0 37 32" fill="none" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fcb681" d="M12 2h12v3h4v4h3v11H5V9h3V5h4z"/><path fill="#e58e7a" d="M5 11h26v9H5z"/><path fill="#ab95cb" d="M0 22v-7h4v-3h3v4h5v-3h4v-3h3V7h3v3h3v3h3v3h5v-2h4v8z"/><path fill="#695575" d="M0 26V15h4v2h5v-4h3v-3h2v3h3v4h4v-2h3v-3h3v4h5v3h5v7z"/><path fill="#f9be8f" d="M0 27h37v2H0zM9 31h19v1H9z"/></svg><div><small>ВЫБРАТЬ МЕСТО</small><span id="placeName"></span></div><svg class="down" width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="m2 2 5.5 5.5L13 2" stroke="currentColor" stroke-width="2"/></svg></button>
- <div class="variants" role="group" aria-label="Сборка"><button data-v="17" title="Сборка 17">v17</button><button data-v="18" title="Исходный город">v18.1</button><button data-v="183" title="Алагирская, 24–28">v18.3</button><button data-v="184" title="Проверка уличных фасадов">v18.4</button><button data-v="185" title="Проверка двора">v18.5</button><button data-v="186" title="Реконструкция двора">v18.6</button><button data-v="187" title="Весь квартал">v18.7</button><button data-v="188" title="Нальчикская и проспект Коста">v18.8</button><button data-v="189" title="Карла Маркса и двор Нальчикской">v18.9</button><button data-v="1810" title="Улица и магазин">v18.10</button></div></header>
+ <div class="variants" role="group" aria-label="Сборка"><button data-v="17" title="Сборка 17">v17</button><button data-v="18" title="Исходный город">v18.1</button><button data-v="183" title="Алагирская, 24–28">v18.3</button><button data-v="184" title="Проверка уличных фасадов">v18.4</button><button data-v="185" title="Проверка двора">v18.5</button><button data-v="186" title="Реконструкция двора">v18.6</button><button data-v="187" title="Весь квартал">v18.7</button><button data-v="188" title="Нальчикская и проспект Коста">v18.8</button><button data-v="189" title="Карла Маркса и двор Нальчикской">v18.9</button><button data-v="1810" title="Улица и магазин">v18.10</button><button data-v="1811" title="Проверка дворов">v18.11</button></div></header>
  <div id="options184"><button id="key185" title="Открыть или закрыть калитку · K">Калитка</button><button id="number26" title="Сравнить привязки дома № 26 · N">№ 26 <b>?</b></button><button id="period184" title="Вывеска на панораме 2024 года · B" aria-pressed="false">Вывеска · 2024</button></div>
  <section id="help18" hidden><b>Прогулка по городу</b><button aria-label="Закрыть" id="close18">×</button>
- <dl><dt>R · C</dt><dd>Нальчикская, 11 и 13</dd><dt>M · Y</dt><dd>Коста, 134 и вход</dd><dt>I · O</dt><dd>Квартал и Нальчикская</dd><dt>T</dt><dd>Двор Нальчикской · обзор, 13, 11</dd><dt>G</dt><dd>Карла Маркса · 33, 35, 37, магазин, двор</dd><dt>Z · X</dt><dd>План и юг</dd><dt>P</dt><dd>Места и поиск по адресу</dd><dt>Home</dt><dd>На Алагирскую</dd><dt>W A S D</dt><dd>Идти</dd><dt>Shift</dt><dd>Ускориться</dd><dt>Мышь</dt><dd>Зажать и осмотреться</dd><dt>Колесо</dt><dd>Приблизить или отдалить</dd><dt>F</dt><dd>Взлететь или спуститься</dd><dt>Q / E</dt><dd>Ниже / выше в полёте</dd><dt>1 · 2 · 3</dt><dd>Вернуть ракурс</dd><dt>4</dt><dd>К воротам № 24</dd><dt>K</dt><dd>Калитка слева</dd><dt>9 · 0</dt><dd>Корпус B вблизи и сверху</dd><dt>J · U</dt><dd>Дворовые двери № 28 и № 24</dd><dt>7 · 8</dt><dd>Ограда и стена</dd><dt>L</dt><dd>День, ночь, закат</dd><dt>V</dt><dd>Сравнить 18.9 и 18.10</dd><dt>H</dt><dd>Скрыть или вернуть панели</dd></dl>
+ <dl><dt>R · C</dt><dd>Нальчикская, 11 и 13</dd><dt>M · Y</dt><dd>Коста, 134 и вход</dd><dt>I · O</dt><dd>Квартал и Нальчикская</dd><dt>T</dt><dd>Двор Нальчикской · обзор, 13, 11</dd><dt>G</dt><dd>Карла Маркса · 33, 35, 37, магазин, двор</dd><dt>Z · X</dt><dd>План и юг</dd><dt>P</dt><dd>Места и поиск по адресу</dd><dt>Home</dt><dd>На Алагирскую</dd><dt>W A S D</dt><dd>Идти</dd><dt>Shift</dt><dd>Ускориться</dd><dt>Мышь</dt><dd>Зажать и осмотреться</dd><dt>Колесо</dt><dd>Приблизить или отдалить</dd><dt>F</dt><dd>Взлететь или спуститься</dd><dt>Q / E</dt><dd>Ниже / выше в полёте</dd><dt>1 · 2 · 3</dt><dd>Вернуть ракурс</dd><dt>4</dt><dd>К воротам № 24</dd><dt>K</dt><dd>Калитка слева</dd><dt>9 · 0</dt><dd>Корпус B вблизи и сверху</dd><dt>J · U</dt><dd>Дворовые двери № 28 и № 24</dd><dt>7 · 8</dt><dd>Ограда и стена</dd><dt>L</dt><dd>День, ночь, закат</dd><dt>V</dt><dd>Сравнить 18.10 и 18.11</dd><dt>H</dt><dd>Скрыть или вернуть панели</dd></dl>
  <p>Границы дворов и фасады соседей показаны условно. Вид корпуса B и низкого объёма у № 28А условный. Точка адреса № 26 пока не подтверждена.</p><p>Нажмите 4, затем K. Удерживайте W, чтобы войти через левую калитку. Справа расположен спуск. Путь пешком показан условно. Клавиша 5 показывает № 28, 6 — встречную сторону. B включает вывеску 2024 года. N открывает схему № 26.</p>
  <p>G · Карла Маркса, магазин и двор　T · Двор Нальчикской　V · Сравнить версии　L · Свет</p></section>
  <div id="below"><span id="height18" role="status"></span>
@@ -381,8 +392,20 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
  function inspect181(args,label){
   fly(...args);currentSearch=label||'Поиск по городу';manualLook=true;sync18()
  }
- function compare(n){
+ let compareRequest=0
+ async function compare(n){
+  const ticket=++compareRequest
+  if(note.startsWith('Загружаю версию')){note='';dirty=true}
   if(n===version)return
+  if(!revisions.has(sourceVersion(n))){
+   note='Загружаю версию…';dirty=true
+   try{await prepareRevision(n)}catch(err){
+    if(ticket===compareRequest){note='Не удалось загрузить сборку. Попробуйте снова.';dirty=true}
+    return
+   }
+   if(ticket!==compareRequest)return
+   if(note.startsWith('Загружаю версию'))note=''
+  }
   const was=version
   switchTo(n)
   // Never teleport the player when crossing from an empty gate to a solid wall.
@@ -456,7 +479,7 @@ export async function start(renderer,scene,camera,sun,core,canvas,detail){
   if(e.code==='KeyH'&&!e.repeat){ui.hidden=!ui.hidden;document.querySelector('#osm').hidden=ui.hidden;return}
   const viewKey={KeyR:19,KeyC:20,KeyM:21,KeyY:22,KeyI:12,KeyO:13,KeyT:selected===14?28:selected===28?29:14,KeyG:(selected>=25&&selected<27?selected+1:selected===27?30:selected===30?31:25),KeyZ:17,KeyX:18,Digit9:8,Numpad9:8,Digit0:9,Numpad0:9,KeyJ:10,KeyU:11}[e.code]
   if(viewKey!==undefined&&!e.repeat){jump(viewKey);return}
-  if(e.code==='KeyV'&&!e.repeat){compare(version===1810?189:1810);return}
+  if(e.code==='KeyV'&&!e.repeat){compare(version===1811?1810:1811);return}
   if(e.code==='KeyK'&&!e.repeat){latch();return}
   if(e.code==='KeyB'&&!e.repeat){banner184();return}
   if(e.code==='KeyN'&&!e.repeat){show26();return}
