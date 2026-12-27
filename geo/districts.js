@@ -1,3 +1,4 @@
+import {nearLane} from './v1816/block.js'
 import {metal} from './v18/court.js'
 import {three as T} from '../city/three.js'
 import {A as Instances} from '../assets/three-B0k_xZFU.js'
@@ -15,7 +16,7 @@ export function decode(buffer,expected){
  return g
 }
 export async function district(scene,get,y,changed){
- const [sizes,faces,items,design]=await Promise.all(['sizes','faces','objects','design'].map(n=>get('v17/'+n+'.json').then(r=>r.json())))
+ const [sizes,design]=await Promise.all(['sizes','design'].map(n=>get('v17/'+n+'.json').then(r=>r.json())))
  const loaded=new Map(),pending=new Set(),failed=new Set(),groups=new Map(),root=new T.Group()
  root.name='Районы · 17';scene.add(root)
  const mat=new T.MeshStandardMaterial({vertexColors:true,side:2,roughness:.89})
@@ -53,7 +54,7 @@ export async function district(scene,get,y,changed){
   for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){
    const k=i+'_'+j
    if(!tiles.has(k))continue
-   for(const row of faces[k]||[]){
+   for(const row of tiles.get(k).rows[0]||[]){
     if(profiles[row[7]])continue
     const [name,x,z]=row,d=Math.hypot(x-p.x,z-p.z,h*.4)
     if(d<(fine?158:89)+Math.min(49,sizes[name][0]*.5))queue.push([d*.77,row,1])
@@ -63,7 +64,8 @@ export async function district(scene,get,y,changed){
     const range=name==='lamp'?83:/^(bush|flowers)/.test(name)?54:30
     if(d<range*(fine?1:.64))queue.push([d+.15,row,0,true])
    }
-   for(const row of items[k]||[]){
+   for(const row of tiles.get(k).rows[1]||[]){
+    if(k.startsWith('-10_')&&/^y\d+$/.test(row[0])&&nearLane(row[1],row[2],8.3))continue
     if(k==='-10_-6'&&row[0]==='y1'&&row[1]===-3803.5&&row[2]===-2088.5)continue
     const [name,x,z]=row,d=Math.hypot(x-p.x,z-p.z,h*.55)
     if(forecourt&&k==='-2_0'&&/^(blue|daisy|pink)/.test(name)&&x< -732&&lot(x,z))continue

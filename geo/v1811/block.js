@@ -1,3 +1,4 @@
+import {sector} from '../v1817/stream.js'
 import {streetDetail} from '../scenery.js'
 // Алaгирская 24–28. All coordinates in metres in the street frame.
 // X follows the row, +Z faces the street. See also Reference/185/placements.json.
@@ -13,11 +14,15 @@ export async function alagir({scene,land,core,world,phi,sky,sun,daylight,mountai
  const base=new T.E(),group=new T.E(),C=Math.cos(phi),S=Math.sin(phi)
  const [ox,oz]=world(0,0),height=(x,z)=>land.y(...world(x,z))
  const local=(x,z)=>[(x-ox)*C-(z-oz)*S,(x-ox)*S+(z-oz)*C]
+ const placed=[],collision=[]
+ let banner={visible:false,wicket:new T.E(),night:new T.E()},started=false
+ async function build(){
  base.name='Алагирская • фасады 18.11'
  base.rotation.y=phi;base.position.set(ox,0,oz);base.add(group)
  group.name='№ 24 и № 28 · уличная и дворовая стороны'
- const banner=building(group,height)
- const placed=[],collision=[],sizes=await (await get('v17/sizes.json')).json()
+ const sign=building(group,height)
+ sign.visible=banner.visible;sign.night.visible=banner.night.visible;sign.wicket.rotation.y=banner.wicket.rotation.y;banner=sign
+ const sizes=await (await get('v17/sizes.json')).json()
  // The footways, planting strips and court lanes follow the 17 height field.
  const rgb=[],pos=[],tmp=new T.U()
  function rect(x0,x1,z0,z1,h,hex,side){
@@ -288,7 +293,7 @@ export async function alagir({scene,land,core,world,phi,sky,sun,daylight,mountai
 
  const trunks=Array.from({length:4},(_,k)=>stem(k))
  // Individual stems for the original trees around the three houses.
- const fleet=await(await get('fleet/places.json')).json()
+ const fleet=Object.fromEntries(await Promise.all(['-2_0','-2_-1'].map(async k=>[k,(await sector(k))[2]])))
  for(let k=0;k<4;k++){
   const extra=[]
   for(let key of ['-2_0','-2_-1'])for(let [id,X,Z,ry,s] of fleet[key]||[]){
@@ -305,6 +310,7 @@ export async function alagir({scene,land,core,world,phi,sky,sun,daylight,mountai
   instances(await fetchMesh(key),key,list,!/^(blue|tuft|daisy|pink)/.test(key))
   if(/^tree-[0-3]$/.test(key))instances(trunks[+key.at(-1)],'13.2.5 / '+key,list)
  }))
+ }
  await image.decode()
  const tex=new T.p(image);tex.colorSpace=T.$;tex.needsUpdate=true
  const original={bg:scene.background,tone:renderer.toneMapping,exp:renderer.toneMappingExposure,ground:daylight.groundColor.clone(),type:renderer.shadowMap.type,mt:mountain?.visible}
@@ -335,6 +341,7 @@ export async function alagir({scene,land,core,world,phi,sky,sun,daylight,mountai
   if(!on)return
   const dist=Math.hypot(p.x-ox,p.z-oz),home=dist<=91
   base.visible=dist<480||above>170
+  if(!started&&(dist<535||above>170)){started=true;land.track(build())}
   if(!base.visible)for(const [g,[old]] of edits)if(g.index!==old)g.setIndex(old)
   for(let [key,mask] of [['-4:0',remove],['-4:-1',{"roof": [0, 1, 9, 10, 11, 12, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 100, 101, 102], "facade": [0, 1, 2, 3, 4, 5, 6, 7, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305]}]]){
   const anchor=base.visible&&core.loaded.get(key)
@@ -404,5 +411,5 @@ export async function alagir({scene,land,core,world,phi,sky,sun,daylight,mountai
   return collision.some(([u,v,s,c,w,d])=>Math.abs((x-u)*c-(z-v)*s)<w&&Math.abs((x-u)*s+(z-v)*c)<d)
  }
  base.visible=false;scene.add(base)
- return {swing,lights,isOpen:()=>open,banner,apply,frame,obstacle,placed,edits,base,local,portal}
+ return {swing,lights,isOpen:()=>open,get banner(){return banner},apply,frame,obstacle,placed,edits,base,local,portal}
 }

@@ -7,7 +7,7 @@ import {beds} from './gardens.js'
 import {three as T} from '../city/three.js'
 import {A as InstancedMesh} from '../assets/three-B0k_xZFU.js'
 export async function scenery(scene,get,y,changed){
- const places=await (await get('fleet/places.json')).json()
+
  const models=await (await get('fleet/models.json')).json()
  const batches=new Map(),assets=new Map(),wait=new Set(),failed=new Set()
  const material=new T.MeshStandardMaterial({vertexColors:true,side:2,roughness:.89})
@@ -59,7 +59,7 @@ export async function scenery(scene,get,y,changed){
   if(h<420&&!theme)for(let i=ix-2;i<=ix+2;i++)for(let j=iz-2;j<=iz+2;j++){
    const k=i+'_'+j;if(!tiles.has(k))continue
    const extras=on&&tiles.get(k).plus?.t
-   for(const [id,x,z,yaw,scale] of (extras?.length?(places[k]||[]).concat(extras):places[k]||[])){
+   for(const [id,x,z,yaw,scale] of (extras?.length?(tiles.get(k).rows[2]||[]).concat(extras):tiles.get(k).rows[2]||[])){
     if((alagir18===186||alagir18===188)&&k==='-2_0'&&id>=24&&id<=28){
      const u=(x+665.74)*csRef-(z-38.47)*snRef,v=(x+665.74)*snRef+(z-38.47)*csRef
      if(alagir18===188&&u> -119&&u< -97&&v> -43.6&&v<17.99)continue
@@ -105,5 +105,5 @@ export async function scenery(scene,get,y,changed){
   }
  }
  const collision=(x,z)=>obs.some(([a,b,s,c,w,l])=>Math.abs((x-a)*c-(z-b)*s)<w&&Math.abs((x-a)*s+(z-b)*c)<l)
- return {get atKosta(){return alagir18===188},get inParking(){return alagir18===188?cleared:inParking},garden:(key,partial=false)=>beds((places[key]||[]).filter(([,x,z])=>key!=='-2_0'||(forecourt(x,z)?'forecourt':inParking(x,z))===partial),y),update,collision,info:()=>({...counts,loadingProps:wait.size,failedProps:[...failed]})}
+ return {get atKosta(){return alagir18===188},get inParking(){return alagir18===188?cleared:inParking},garden:(key,rows,partial=false)=>beds(rows[2].filter(([,x,z])=>key!=='-2_0'||(forecourt(x,z)?'forecourt':inParking(x,z))===partial),y),update,collision,info:()=>({...counts,loadingProps:wait.size,failedProps:[...failed]})}
 }

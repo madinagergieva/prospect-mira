@@ -1,3 +1,5 @@
+import {sector} from './v1817/stream.js'
+import {nearLane,grow16} from './v1816/block.js'
 import {solid15,tidy15} from './v1815/court.js'
 import {elevations} from './v181/elevations.js'
 import {district} from './districts.js'
@@ -10,7 +12,15 @@ import {three as T} from '../city/three.js'
 import earcut from './earcut.js'
 
 import {cleanup,profiles,residence} from './v1814/homes.js'
-const get=async url=>{const r=await fetch('./geo/'+url);if(!r.ok)throw Error(url);return r}
+async function get(url){
+ for(let attempt=0;;attempt++){
+  try{
+   const r=await fetch('./geo/'+url,{cache:attempt?'reload':'default'})
+   if(!r.ok)throw Error(url+' '+r.status)
+   return r
+  }catch(e){if(attempt>=2)throw e;await new Promise(r=>setTimeout(r,150*(1+attempt)))}
+ }
+}
 export async function landscape(scene,core,changed){
  const [cfg,H,route]=await Promise.all([get('config.json').then(r=>r.json()),get('height.bin').then(r=>r.arrayBuffer()).then(b=>new Float32Array(b)),get('route.json').then(r=>r.json())])
  const types=await get('arch/types.json').then(r=>r.json())
@@ -32,7 +42,11 @@ export async function landscape(scene,core,changed){
   changed()
  }
  const tiles=new Map(),pending=new Set(),done=new WeakSet()
- let loading=0,error='',focus=''
+ let loading=0,error='',focus='',waiting=0
+ const failed=new Set()
+ function track(job){
+  waiting++;job.catch(e=>{error=String(e);console.error(e)}).finally(()=>{waiting--;changed()})
+ }
  const limits=cfg.boundsXZ
  function y(x,z){
   const a=Math.max(0,Math.min(1199.9999,(x+7600)/10)),b=Math.max(0,Math.min(1199.9999,(z+8400)/10))
@@ -79,7 +93,7 @@ export async function landscape(scene,core,changed){
   }
   if(t.front){
    t.front.visible=show
-   if(d>460||above>400){t.root.remove(t.front);assembly.release(t.front);t.front=null}
+   if(d>390||above>265){t.root.remove(t.front);assembly.release(t.front);t.front=null}
   }
  }
  function fit(root){
@@ -131,31 +145,37 @@ export async function landscape(scene,core,changed){
  async function request(q){
   pending.add(q.id);loading++
   try{
-   const [a,plus]=await Promise.all([get('tiles/'+q.id+'.json').then(r=>r.json()),newTiles.has(q.id)?get('v181/map/'+q.id+'.json').then(r=>r.json()):null])
+   const [a,plus,rows]=await Promise.all([get('tiles/'+q.id+'.json').then(r=>r.json()),newTiles.has(q.id)?get('v181/map/'+q.id+'.json').then(r=>r.json()):null,sector(q.id)])
    if(!want.find(w=>w.id===q.id))return
    areas.tile(a.b)
    const root=new T.Group(),x=q.i*400,z=q.j*400
    const floor=ground(x,z,400,40,'tiles/'+q.id+'.png',-.045)
    root.add(floor);streets(a,root,y)
-   const garden=props.garden(q.id);if(garden)root.add(garden)
-   const forecourt=q.id==='-2_0'?props.garden(q.id,'forecourt'):null;if(forecourt)root.add(forecourt)
-   const laneBeds=q.id==='-2_0'?props.garden(q.id,true):null;if(laneBeds)root.add(laneBeds)
+   const garden=props.garden(q.id,rows);if(garden)root.add(garden)
+   const forecourt=q.id==='-2_0'?props.garden(q.id,rows,'forecourt'):null;if(forecourt)root.add(forecourt)
+   const laneBeds=q.id==='-2_0'?props.garden(q.id,rows,true):null;if(laneBeds)root.add(laneBeds)
    const homes14=[]
    if(q.id==='-10_-6')tidy15(plus)
+   if(plus&&(q.id==='-10_-6'||q.id==='-10_-5')){
+    grow16(plus,a.b,profiles)
+    for(let n of ['p','t','y','g'])if(plus[n])plus[n]=plus[n].filter(a=>{
+     const j=n==='p'||n==='t'?1:0;return !nearLane(a[j],a[j+1],n==='t'?2.6:2.15)
+    })
+   }
    cleanup(plus)
    for(const b of a.b)if(profiles[b.id]){
     const h=residence(b,y);h.userData.light(night14);homes14.push(h);root.add(h)
    }
    let ext=a.b.filter(b=>!profiles[b.id]&&!b.core&&!assembly.add(root,b,houses))
    let walls=null; if(ext.length){const building=houses(ext);root.add(building);walls=building.userData.wallList}
-   layers.add(q.id,plus);scene.add(root);tiles.set(q.id,{homes14,plus,root,x,z,walls,garden,laneBeds,forecourt,mask:atob(a.mask),floor})
-  }catch(e){error=String(e);console.error(e)}
-  finally{pending.delete(q.id);loading--;changed();if(!error)pump()}
+   layers.add(q.id,plus);scene.add(root);tiles.set(q.id,{homes14,plus,rows,root,x,z,walls,garden,laneBeds,forecourt,mask:atob(a.mask),floor})
+  }catch(e){if(want.some(w=>w.id===q.id)){failed.add(q.id);error=String(e);console.error(e)}}
+  finally{pending.delete(q.id);loading--;changed();pump()}
  }
  function pump(){
   for(const q of want){
    if(loading>=3)break
-   if(!tiles.has(q.id)&&!pending.has(q.id))request(q)
+   if(!tiles.has(q.id)&&!pending.has(q.id)&&!failed.has(q.id))request(q)
   }
  }
  function update(p,above,yaw,pitch){
@@ -163,13 +183,13 @@ export async function landscape(scene,core,changed){
   const far=above>720,big=above>160
   const f=ix+'_'+iz+'_'+(above>48)+'_'+big+'_'+far
   if(f!==focus){
-   focus=f;want=[]
+   focus=f;want=[];if(failed.size){failed.clear();error=''}
    const rad=far?1:big?3:above>48?2:1
    for(let i=Math.max(ix-rad,-19);i<=Math.min(ix+rad,10);i++)
     for(let j=Math.max(iz-rad,-21);j<=Math.min(iz+rad,8);j++)
      want.push({id:i+'_'+j,i,j,d:Math.hypot(i*400+200-x,j*400+200-z)})
    want.sort((a,b)=>a.d-b.d)
-   for(const [id,t] of tiles)if(Math.abs(t.x/400-ix)>rad+1||Math.abs(t.z/400-iz)>rad+1){layers.drop(id);tiles.delete(id);discard(t)}
+   for(const [id,t] of tiles)if(Math.abs(t.x/400-ix)>rad||Math.abs(t.z/400-iz)>rad){layers.drop(id);tiles.delete(id);discard(t)}
    pump()
   }
   for(const t of tiles.values())t.root.visible=!far&&Math.hypot(x-t.x-200,z-t.z-200)<(big?1450:780)
@@ -192,5 +212,5 @@ export async function landscape(scene,core,changed){
   core.promenade.root.visible=!far&&Math.abs(x)<600
   atlas.visible=above>60
  }
- return {lighting14,ramp185(v){rampUniform.value=v?1:0},pilotCut(fn){accessCut=fn},expand(value){expanded=value},areas,assembly,toggle,cfg,y:bridge.level,route,update,collision,info:()=>({...layers.info(),...areas.info(),...assembly.info(),...props.info(),tiles:tiles.size,requested:want.length,loading,error,glb:core.loaded.size,visible:core.visibleChunks})}
+ return {track,lighting14,ramp185(v){rampUniform.value=v?1:0},pilotCut(fn){accessCut=fn},expand(value){expanded=value},areas,assembly,toggle,cfg,y:bridge.level,route,update,collision,info:()=>({...layers.info(),...areas.info(),...assembly.info(),...props.info(),tiles:tiles.size,requested:want.length,loading:loading+waiting,error,glb:core.loaded.size,visible:core.visibleChunks})}
 }

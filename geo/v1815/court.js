@@ -61,8 +61,8 @@ export function lower(j,L,s){
  }
 }
 // Local U points east, garage front faces north. Each solid is shared by render and collision.
-const bays=Array.from({length:7},(_,i)=>[-14+i*3.55,-31.25+.13*(i%3),3.51,5.64])
-const kiosk=[12.15,-24.4,5.48,3.58]
+const bays=Array.from({length:7},(_,i)=>[-14+i*3.55,-32.83+.13*(i%3),3.51,5.64])
+const kiosk=[12.15,-20.3,5.48,3.58]
 export function solid15(x,z){
  x-=X;z-=Z
  if(Math.abs(x)>23||z>19||z< -37)return false
@@ -76,12 +76,12 @@ export function tidy15(p){
   const i=key==='y'?0:1,x=row[i]-X,z=row[i+1]-Z
   return !(x> -17&&x<8&&z> -53&&z< -27)
  })
- if(p.t)for(let [x,z,r]of [[-18,-31,.92],[-15,-24,1.12],[-9,-19,.87],[3,-19,.85],[17,-15,.94],[16,0,.81],[-17,-7,1.02],[0,16,.91],[-19,-39,.86]]){
+ if(p.t)for(let [x,z,r]of [[-18,-31,.92],[-15,-25,1.12],[-9,-14,.87],[4,-18,.85],[19,-14,.94],[16,0,.81],[-17,-7,1.02],[0,16,.91],[-19,-39,.86]]){
   if(!p.t.some(q=>q[1]===X+x&&q[2]===Z+z))p.t.push([25,X+x,Z+z,2.1,r])
  }
 }
 export function lamps15(pos,attr){
- const lights=[[-15,-36,5.25],[8,-35,5.25],[1,-17,5.25],[6.5,9.3,2.6],[12.52,-26.4,2.2]]
+ const lights=[[-15,-38,5.25],[8,-37,5.25],[1,-17,5.25],[6.5,9.3,2.6],[12.52,-22.3,2.2]]
  for(let k=0;k<attr.count;k++){
   const x=pos.getX(k)-X,z=pos.getZ(k)-Z,h=pos.getY(k)+33.4
   if(h>8)continue
@@ -150,7 +150,7 @@ export function court(y,face){
   }
  })
  // Separate kiosk seen from the NE, with projecting exhaust, canopy and lettering.
- const [a,p]=frame(12.15,-24.4,-1,0)
+ const [a,p]=frame(12.15,-20.3,-1,0)
  a(0,-.22,0,5.48,2.95,3.58,'d4b28c')
  a(0,2.7,0,5.97,.16,4.14,'705852')
  a(0,.02,1.81,5.53,.28,.1,'82665c')
@@ -173,7 +173,7 @@ export function court(y,face){
  for(let k=0;k<4;k++)seat(0,.44,.155*k-.21,2.08,.09,.13,'ad724e')
  for(let n of [-1,1])seat(n,.36,-.27,.086,.68,.09,edge)
  for(let k=0;k<3;k++)seat(0,.61+k*.16,-.25,2.17,.14,.08,'ad724e')
- for(let [x,z,len,ang] of [[11.7,4.34,6,-.8],[.8,15.78,4.9,-.8],[-1,-23,15,0],[-13,-14,8,-.81]]){
+ for(let [x,z,len,ang] of [[11.7,4.34,6,-.8],[.8,15.78,4.9,-.8],[-3,-15.8,7,0],[-16,-9,5,-.35]]){
   let c=Math.cos(ang),s=Math.sin(ang)
   paving(x,z,len,2.2,'788849',.123,ang)
   for(let i=.5;i<len;i++){
@@ -185,12 +185,12 @@ export function court(y,face){
    for(let k=0;k<3;k++)b(.3*k-.29,h+.24,.21,.122,.11,.131,['ffc36f','d97260','fff1cd'][k])
   }
  }
- for(const [x,z]of [[-15,-36],[8,-35],[1,-17]]){
+ for(const [x,z]of [[-15,-38],[8,-37],[1,-17]]){
   const [b]=frame(x,z)
   b(0,-.2,0,.18,5.97,.18,'847475');b(0,5.5,0,1.16,.08,.13,edge);b(.36,5.23,0,.62,.27,.39,'ffdba6',true)
  }
  for(let n=0;n<2;n++)for(let k=0;k<32;k++){
-  let pt=(t,h)=>{let x=-15+23*t,z=-36+t;return [X+x,floor(x,z)+5.49-.55*4*t*(1-t)+h+n*.19,Z+z]}
+  let pt=(t,h)=>{let x=-15+23*t,z=-38+t;return [X+x,floor(x,z)+5.49-.55*4*t*(1-t)+h+n*.19,Z+z]}
   face(pt(k/32,0),pt((k+1)/32,0),pt((k+1)/32,.043),pt(k/32,.043),ink)
  }
 }

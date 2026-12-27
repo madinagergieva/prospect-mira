@@ -59,14 +59,21 @@ export function buildings(rows,y,zones,types,colorize){
  mesh.userData.wallList=details
  return mesh
 }
-function make(pos,rgb){
+function make(pos,rgb,indices){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3))
- g.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));g.computeVertexNormals()
+ g.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3))
+ if(indices)g.setIndex(indices)
+ g.computeVertexNormals()
+ if(indices){
+  const n=g.attributes.normal.array,a=new Int16Array(n.length)
+  for(let i=0;i<n.length;i++)a[i]=Math.round(n[i]*32767)
+  g.setAttribute('normal',new T.BufferAttribute(a,3,true))
+ }
  return new T.Mesh(g,new T.MeshStandardMaterial({side:2,vertexColors:true,roughness:.93}))
 }
 export function facades(walls){
- const pos=[],rgb=[]
+ const pos=[],rgb=[],idx=[]
  for(const {style,p,q,w,floor,high,direction,seed,front,home,industry,commercial} of walls){
   const dx=(q[0]-p[0])/w,dz=(q[1]-p[1])/w
   const levels=Math.min(24,Math.max(1,Math.round((high-floor)/3.1))),rise=(high-floor)/levels
@@ -74,8 +81,9 @@ export function facades(walls){
   function strip(a,b,h,H,c,t){
    const x=p[0]+dz*direction*t,z=p[1]-dx*direction*t
    const A=x+a*dx,B=x+b*dx,C=z+a*dz,D=z+b*dz
-   pos.push(A,h,C,B,h,D,B,H,D,A,h,C,B,H,D,A,H,C)
-   for(let j=0;j<6;j++)rgb.push(c.r,c.g,c.b)
+   const n=pos.length/3;pos.push(A,h,C,B,h,D,B,H,D,A,H,C)
+   idx.push(n,n+1,n+2,n,n+2,n+3)
+   for(let j=0;j<4;j++)rgb.push(c.r,c.g,c.b)
   }
   if(style===4||style===5)for(let j=0;j<cols;j+=style===4?1:3)strip(j*step,j*step+(style===4?.062:.26),floor,high,style===4?frame:edge,.033)
   if([0,1,2].includes(style))for(let j=0;j<2;j++){let off=j?w-.23:0;strip(off,off+.23,floor,high,cream,.048)}
@@ -99,5 +107,5 @@ export function facades(walls){
    }
   }
  }
- return make(pos,rgb)
+ return make(pos,rgb,idx)
 }

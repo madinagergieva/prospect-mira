@@ -1,3 +1,4 @@
+import {market,approach,lanes16,garden16} from '../v1816/block.js'
 import {court,lower,lamps15} from '../v1815/court.js'
 // Address overrides. Coordinates are always supplied by the original OSM polygon.
 // Edge order is clockwise in X/Z, the local Z of a kit wall points outwards.
@@ -31,7 +32,7 @@ export function residence(b,y){
  const xyz=[],rgb=[],idx=[],lit=[],roofHeights=[]
  let seed=Number(b.id.split('/')[1]),rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(rnd()*a.length)]
  const [body,band,stone]=d.colors,light='f5e6ca',iron='51475a',dark='403b51',roof='696477'
- const trim=paint[d.k>>2][d.k%4],modern=[2,7,8,9].includes(i),brick=[3,5,6,10].includes(i)
+ const trim=paint[d.k>>2][d.k%4],modern=[2,7,8,9].includes(i),brick=[3,5,6,10].includes(i)||(d.block16&&d.n===5)
  function face(a,b,c,e,color,on=false){
   const k=xyz.length/3,h=colour(color)
   xyz.push(...a,...b,...c,...e)
@@ -72,6 +73,16 @@ export function residence(b,y){
      strip(x,H,1.08,.87,-1.23,band,-2.36)
      strip(x,H+.84,1.27,.14,-1.15,iron,-2.42)
      strip(x,H+.42,.64,.22,-1.19,dark)
+    }
+   }
+   if(d.block16&&j===d.door)garden16(d,L,pt,face,y)
+   if(d.market){market(j,L,strip,pt,face,foot,H);continue}
+   if(d.block16){
+    approach(d,j,L,strip,pt,y,base)
+    if(d.tall){
+     strip(L/2,foot,L,1.02-foot,.092,stone,.01)
+     for(let q=1.6;q<L;q+=4.57)if(j!==d.door||!d.centers.some(a=>Math.abs(a-q)<1.9))strip(q,.27,.87,.38,.115,dark)
+     for(let q=.12;q<L;q+=3.21)strip(q,.46,.039,H-.59,.037,'95949a')
     }
    }
    if(L<5)continue
@@ -139,7 +150,8 @@ export function residence(b,y){
      const x=(t+.5)*step,accent=(t+d.offset)%d.stride
      const bay=!end&&d.bays.includes(accent)
      const balcony=bay&&f>0&&!modern,loggia=bay&&modern
-     const door=!f&&entries&&Array.from({length:entries},(_,a)=>Math.floor(cols*(a+.5)/entries)).includes(t)
+     if(!f&&front&&d.block16&&d.centers.some(u=>Math.abs(x-u)<2.33))continue
+     const door=!d.block16&&!f&&entries&&Array.from({length:entries},(_,a)=>Math.floor(cols*(a+.5)/entries)).includes(t)
      if(end&&i!==10&&t===0)continue
      if(modern||i===4||i===1){
       strip(x,B+.02,step-.04,height-.05,.06,loggia?band:modern?body:choose([body,body,trim]))
@@ -185,7 +197,8 @@ export function residence(b,y){
    }
   }
  }
- if(i===0){court(y,face);g.name='18.15 / '+b.id}
+ if(i===0){court(y,face);lanes16(y,face);g.name='18.16 / '+b.id}
+ if(d.block16)g.name='18.16 / '+b.id
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(xyz),3));geo.setAttribute('color',new T.BufferAttribute(Float32Array.from(rgb),3));geo.setIndex(idx)
  geo.computeVertexNormals();geo.computeBoundingSphere()
@@ -193,24 +206,25 @@ export function residence(b,y){
  const mesh=new T.Mesh(geo,mat)
  mesh.castShadow=mesh.receiveShadow=true;mesh.name=g.name+' / '+d.label;g.add(mesh)
  g.userData.profile={id:b.id,levels:d.levels,top:roofHeights,windows:lit.length}
- if(i===0){
+ if(i===0||d.market){
   // Small luminous pieces only. No additional light passes or textures.
   const plates=[]
   for(const k of lit){
    const x=xyz[k*3]+3799.03,h=xyz[k*3+1]-base,z=xyz[k*3+2]+2049.11
-   if((z< -16&&h>3.9)||(z< -26&&x>13&&h>1.17&&h<2.8)||(x>5&&x<10&&z>8.6&&z<11&&h>2.6&&h<2.78))
+   if(d.market?(h>2.95&&h<5.7&&z>27):(z< -16&&h>3.9)||(z< -22&&x>13&&h>1.17&&h<2.8)||(x>5&&x<10&&z>8.6&&z<11&&h>2.6&&h<2.78))
     plates.push(k,k+1,k+2,k,k+2,k+3)
   }
   const geoL=new T.BufferGeometry()
   geoL.setAttribute('position',geo.attributes.position)
   geoL.setIndex(plates);geoL.computeVertexNormals()
-  const lamp=new T.Mesh(geoL,new T.MeshStandardMaterial({color:0x221814,emissive:0xffc073,emissiveIntensity:1.55,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
+  const lamp=new T.Mesh(geoL,new T.MeshStandardMaterial({color:0x221814,emissive:d.market?0xffead9:0xffc073,emissiveIntensity:d.market?.42:1.55,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}))
   lamp.visible=false;lamp.name='Цоколаева, 12 · освещение';g.add(lamp)
  }
- const attr=geo.attributes.color,day=attr.array.slice(),night=new T.Color('#ffcb82')
+ const attr=geo.attributes.color,day=i===0?attr.array.slice():Float32Array.from(lit.flatMap(k=>[attr.getX(k),attr.getY(k),attr.getZ(k)])),night=new T.Color('#ffcb82')
  g.userData.light=on=>{
-  if(i===0)g.children[1].visible=on
-  attr.array.set(day)
+  if(i===0||d.market)g.children[1].visible=on
+  if(i===0)attr.array.set(day)
+  else if(!on)for(let j=0;j<lit.length;j++)for(let k=0;k<4;k++)attr.setXYZ(lit[j]+k,day[j*3],day[j*3+1],day[j*3+2])
   if(on)for(const start of lit)for(let k=0;k<4;k++)attr.setXYZ(start+k,night.r*3.2,night.g*2.7,night.b*2)
   if(i===0&&on)lamps15(geo.attributes.position,attr)
   attr.needsUpdate=true
