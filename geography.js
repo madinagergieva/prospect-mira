@@ -7048,21 +7048,36 @@ var dr = class {
 document.body.dataset.state = $;
 var br = null;
 function xr(e) {
-  document.documentElement.setAttribute('data-await','Не удалось открыть квартал. Проверьте WebGL 2 и обновите страницу.')
-
-  $ !== `error` &&
-    (br?.(),
-    ($ = `error`),
-    (document.body.dataset.state = $),
-    (pr.hidden = !1),
-    (vr.textContent = `Не удалось открыть город`),
-    (yr.hidden = !1),
-    (yr.textContent = `Для прогулки нужен браузер с WebGL 2.`),
-    (hr.textContent = `Повторить загрузку`),
-    (mr.disabled = !1),
-    (mr.onclick = () => location.reload()),
-    (gr.textContent = `Снимок карты и файлы района должны загружаться вместе.`),
-    console.error(`District initialization failed:`, e));
+  document.documentElement.removeAttribute('data-await')
+  const noGL=/webgl|gl context/i.test(String(e))
+  const box=document.createElement('main')
+  box.id='preview187'
+  box.innerHTML=`<style>
+  #preview187{display:block;position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#201c2b;color:#fff4e3;font:16px/1.48 manrope,system-ui,sans-serif;padding:clamp(16px,4vh,46px) 5vw;text-align:left}
+  #preview187 section{width:min(100%,890px,max(590px,94vh));margin:auto}#preview187 h1{font:500 clamp(26px,4vw,48px)/1.17 playfair-display,Georgia,serif;color:#fff4e3;margin:10px 0}
+  #preview187 img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;background:#120c47;image-rendering:pixelated;border-radius:8px}
+  #preview187 p{margin:8px 0 16px;max-width:780px;font:inherit;color:#e3d3cc}
+  #preview187 .cap{font:700 12px/1.5 manrope,system-ui;letter-spacing:.13em;color:#ffc495}
+  #preview187 div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px auto}
+  #preview187 button{appearance:none;display:inline-block;width:auto;cursor:pointer;background:#3a3045;color:#fff2df;border:1px solid #73627c;padding:9px 16px;font:600 14px/1.25 manrope,system-ui;border-radius:8px}
+  #preview187 button[aria-pressed=true]{background:#ffcf9c;color:#292235}
+  #preview187 button:hover{border-color:#ffcf9c}
+  </style><section><span class="cap">ВЛАДИКАВКАЗ · ПРОСПЕКТ МИРА · v18.7</span>
+  <h1>${noGL?'Для прогулки нужен WebGL 2':'Не удалось загрузить квартал'}</h1>
+  <p>${noGL?'Откройте ссылку на компьютере в Chrome или Edge с включённым аппаратным ускорением. Если вы уже в браузере, проверьте настройки графики и перезапустите его.':'Проверьте подключение к интернету и повторите загрузку в актуальном браузере.'}</p>
+  <span class="cap">КАДРЫ ИЗ ИГРЫ · ВИД С НАЛЬЧИКСКОЙ</span>
+  <div><button data-frame="day">День</button><button data-frame="sun">Закат</button><button data-frame="night">Ночь</button><button id="restart187">Повторить запуск</button></div>
+  <img alt="Квартал между Нальчикской и Алагирской" width="896" height="504">
+  </section>`
+  document.body.replaceChildren(box)
+  const select=key=>{
+   for(const btn of box.querySelectorAll('[data-frame]'))btn.setAttribute('aria-pressed',String(btn.dataset.frame===key))
+   box.querySelector('img').src='./preview/'+key+'.png'
+  }
+  for(const btn of box.querySelectorAll('[data-frame]'))btn.onclick=()=>select(btn.dataset.frame)
+  box.querySelector('#restart187').onclick=()=>location.reload()
+  select('sun')
+  console.error('District initialization failed',e)
 }
 Sr().catch(xr);
 async function Sr() {
