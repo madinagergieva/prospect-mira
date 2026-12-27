@@ -8,6 +8,7 @@ import {crossing} from './bridge.js'
 import {three as T} from '../city/three.js'
 import earcut from './earcut.js'
 
+import {cleanup,profiles,residence} from './v1814/homes.js'
 const get=async url=>{const r=await fetch('./geo/'+url);if(!r.ok)throw Error(url);return r}
 export async function landscape(scene,core,changed){
  const [cfg,H,route]=await Promise.all([get('config.json').then(r=>r.json()),get('height.bin').then(r=>r.arrayBuffer()).then(b=>new Float32Array(b)),get('route.json').then(r=>r.json())])
@@ -15,7 +16,12 @@ export async function landscape(scene,core,changed){
  const assembly=await pilot(get,changed)
  const [areas,zones,props]=await Promise.all([district(scene,get,y,changed),get('zones16.json').then(r=>r.json()),scenery(scene,get,y,changed)])
  const newTiles=new Set(await (await get('v181/index.json')).json()),layers=elevations(scene,y)
- let thematic=false,expanded=false
+ let thematic=false,expanded=false,night14=false
+ function lighting14(on){
+  if(on===night14)return
+  night14=on
+  for(const t of tiles.values())for(const h of t.homes14)h.userData.light(on)
+ }
  function colorize(m){
   if(!m.userData.natural)return
   m.geometry.setAttribute('color',thematic?m.userData.zoning:m.userData.natural)
@@ -133,9 +139,14 @@ export async function landscape(scene,core,changed){
    const garden=props.garden(q.id);if(garden)root.add(garden)
    const forecourt=q.id==='-2_0'?props.garden(q.id,'forecourt'):null;if(forecourt)root.add(forecourt)
    const laneBeds=q.id==='-2_0'?props.garden(q.id,true):null;if(laneBeds)root.add(laneBeds)
-   let ext=a.b.filter(b=>!b.core&&!assembly.add(root,b,houses))
+   const homes14=[]
+   cleanup(plus)
+   for(const b of a.b)if(profiles[b.id]){
+    const h=residence(b,y);h.userData.light(night14);homes14.push(h);root.add(h)
+   }
+   let ext=a.b.filter(b=>!profiles[b.id]&&!b.core&&!assembly.add(root,b,houses))
    let walls=null; if(ext.length){const building=houses(ext);root.add(building);walls=building.userData.wallList}
-   layers.add(q.id,plus);scene.add(root);tiles.set(q.id,{plus,root,x,z,walls,garden,laneBeds,forecourt,mask:atob(a.mask),floor})
+   layers.add(q.id,plus);scene.add(root);tiles.set(q.id,{homes14,plus,root,x,z,walls,garden,laneBeds,forecourt,mask:atob(a.mask),floor})
   }catch(e){error=String(e);console.error(e)}
   finally{pending.delete(q.id);loading--;changed();if(!error)pump()}
  }
@@ -179,5 +190,5 @@ export async function landscape(scene,core,changed){
   core.promenade.root.visible=!far&&Math.abs(x)<600
   atlas.visible=above>60
  }
- return {ramp185(v){rampUniform.value=v?1:0},pilotCut(fn){accessCut=fn},expand(value){expanded=value},areas,assembly,toggle,cfg,y:bridge.level,route,update,collision,info:()=>({...layers.info(),...areas.info(),...assembly.info(),...props.info(),tiles:tiles.size,requested:want.length,loading,error,glb:core.loaded.size,visible:core.visibleChunks})}
+ return {lighting14,ramp185(v){rampUniform.value=v?1:0},pilotCut(fn){accessCut=fn},expand(value){expanded=value},areas,assembly,toggle,cfg,y:bridge.level,route,update,collision,info:()=>({...layers.info(),...areas.info(),...assembly.info(),...props.info(),tiles:tiles.size,requested:want.length,loading,error,glb:core.loaded.size,visible:core.visibleChunks})}
 }

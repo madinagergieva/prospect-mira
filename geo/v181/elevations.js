@@ -10,6 +10,7 @@ function colour(hex){
 const panels=['ecd1b6','e4c3ae','ecd0bd','dfbfaf','eac6aa']
 const glass=['505275','665a73','708198','8294a0','efaa6e','47435e','56647b','7e8494']
 const paint=['b96f54 c67e58 b87152 ca8059','e9c799 ddbb98 e2bd98 dfb68f','edc597 e9cb9d e2b98e e9c38b','dbb999 e2c2a8 eac8a9 d9beab',panels.join(' '),'d1c6be e3d3c6 c1bcc4 ccc4bc','cb8965 d09a71 c19074 bb835d','e2c29d e0bc99 e7c49c e0c6a9'].map(row=>row.split(' '))
+export {colour,paint,glass,clay}
 const clay=['bf715f','ca8064','da9270','b8695d'],shutter=['547477','6b625e','79574f','515b71']
 const dark='493d59',light='fff0cf'
 function build(rows,beds,paths,roofs,y){

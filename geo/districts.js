@@ -2,6 +2,7 @@ import {metal} from './v18/court.js'
 import {three as T} from '../city/three.js'
 import {A as Instances} from '../assets/three-B0k_xZFU.js'
 const srgb=Float32Array.from({length:256},(_,i)=>i<=10?i/3294.6:((i/255+.055)/1.055)**2.4)
+import {profiles} from './v1814/profiles.js'
 export function decode(buffer,expected){
  if(buffer.byteLength!==expected*27)throw Error('Размер модели')
  const view=new DataView(buffer),pos=new Float32Array(expected*9),colors=new Float32Array(pos.length)
@@ -53,6 +54,7 @@ export async function district(scene,get,y,changed){
    const k=i+'_'+j
    if(!tiles.has(k))continue
    for(const row of faces[k]||[]){
+    if(profiles[row[7]])continue
     const [name,x,z]=row,d=Math.hypot(x-p.x,z-p.z,h*.4)
     if(d<(fine?158:89)+Math.min(49,sizes[name][0]*.5))queue.push([d*.77,row,1])
    }
