@@ -7062,7 +7062,7 @@ function xr(e) {
   #preview187 button{appearance:none;display:inline-block;width:auto;cursor:pointer;background:#3a3045;color:#fff2df;border:1px solid #73627c;padding:9px 16px;font:600 14px/1.25 manrope,system-ui;border-radius:8px}
   #preview187 button[aria-pressed=true]{background:#ffcf9c;color:#292235}
   #preview187 button:hover{border-color:#ffcf9c}
-  </style><section><span class="cap">ВЛАДИКАВКАЗ · ПРОСПЕКТ МИРА · v18.17</span>
+  </style><section><span class="cap">ВЛАДИКАВКАЗ · ПРОСПЕКТ МИРА · v18.18</span>
   <h1>${noGL?'Для прогулки нужен WebGL 2':'Не удалось загрузить квартал'}</h1>
   <p>${noGL?'Откройте ссылку на компьютере в Chrome или Edge с включённым аппаратным ускорением. Если вы уже в браузере, проверьте настройки графики и перезапустите его.':'Проверьте подключение к интернету и повторите загрузку в актуальном браузере.'}</p>
   <span class="cap">КАДРЫ ИЗ ИГРЫ · ВИД С НАЛЬЧИКСКОЙ</span>
@@ -7072,7 +7072,7 @@ function xr(e) {
   document.body.replaceChildren(box)
   const select=key=>{
    for(const btn of box.querySelectorAll('[data-frame]'))btn.setAttribute('aria-pressed',String(btn.dataset.frame===key))
-   box.querySelector('img').src='./preview/'+key+'.png?v=1817.1'
+   box.querySelector('img').src='./preview/'+key+'.png?v=1818.1'
   }
   for(const btn of box.querySelectorAll('[data-frame]'))btn.onclick=()=>select(btn.dataset.frame)
   box.querySelector('#restart187').onclick=()=>location.reload()

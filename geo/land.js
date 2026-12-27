@@ -1,3 +1,4 @@
+import {profile} from './v1818/video.js'
 import {sector} from './v1817/stream.js'
 import {nearLane,grow16} from './v1816/block.js'
 import {solid15,tidy15} from './v1815/court.js'
@@ -87,7 +88,7 @@ export async function landscape(scene,core,changed){
   if(t.laneBeds)t.laneBeds.visible=!accessCut&&!thematic&&above<260
   if(!t.walls)return
   const d=Math.hypot(Math.max(t.x-x,0,x-t.x-400),Math.max(t.z-z,0,z-t.z-400))
-  const show=t.root.visible&&!thematic&&above<245&&d<315
+  const show=t.root.visible&&!thematic&&above<245&&d<profile.range
   if(show&&!t.front){
    t.front=facades(t.walls);t.front.name='Facade';t.front.receiveShadow=true;t.root.add(t.front)
   }
@@ -212,5 +213,5 @@ export async function landscape(scene,core,changed){
   core.promenade.root.visible=!far&&Math.abs(x)<600
   atlas.visible=above>60
  }
- return {track,lighting14,ramp185(v){rampUniform.value=v?1:0},pilotCut(fn){accessCut=fn},expand(value){expanded=value},areas,assembly,toggle,cfg,y:bridge.level,route,update,collision,info:()=>({...layers.info(),...areas.info(),...assembly.info(),...props.info(),tiles:tiles.size,requested:want.length,loading:loading+waiting,error,glb:core.loaded.size,visible:core.visibleChunks})}
+ return {propsReset:()=>props.reset(),track,lighting14,ramp185(v){rampUniform.value=v?1:0},pilotCut(fn){accessCut=fn},expand(value){expanded=value},areas,assembly,toggle,cfg,y:bridge.level,route,update,collision,info:()=>({...layers.info(),...areas.info(),...assembly.info(),...props.info(),tiles:tiles.size,requested:want.length,loading:loading+waiting,error,glb:core.loaded.size,visible:core.visibleChunks})}
 }

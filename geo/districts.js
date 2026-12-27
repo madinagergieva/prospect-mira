@@ -128,5 +128,5 @@ export async function district(scene,get,y,changed){
    g.visible=true;g.count=arr.length;arr.forEach((v,j)=>g.setMatrixAt(j,v));g.instanceMatrix.needsUpdate=true;g.computeBoundingSphere()
   }
  }
- return {tile,update,quality(){fine=!fine;changed();return fine},collision(x,z){return obs.some(([a,b,s,c,w,l])=>Math.abs((x-a)*c-(z-b)*s)<w&&Math.abs((x-a)*s+(z-b)*c)<l)},info:()=>({...info,loading17:pending.size,errors17:[...failed]})}
+ return {tile,update,setFine(value){if(value!==fine){fine=value;last="";changed()}},quality(){fine=!fine;changed();return fine},collision(x,z){return obs.some(([a,b,s,c,w,l])=>Math.abs((x-a)*c-(z-b)*s)<w&&Math.abs((x-a)*s+(z-b)*c)<l)},info:()=>({...info,loading17:pending.size,errors17:[...failed]})}
 }

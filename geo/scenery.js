@@ -1,3 +1,4 @@
+import {profile} from './v1818/video.js'
 import {stem} from './v18/wood.js'
 let alagir18=false
 let east1810=false
@@ -71,8 +72,8 @@ export async function scenery(scene,get,y,changed){
      if((id===24&&Math.hypot(u-54.24,v-9.66)<.16)||(id===27&&Math.hypot(u-56.3,v+25.91)<.16))continue
     }
     const d=Math.hypot(p.x-x,p.z-z,h*.6)
-    if(d>(id<18?127:id<24?245:id===29?174:300))continue
-    const lod=id<24?(d<(id<18?34:68)?id:id+40):id<29&&(focus?Math.hypot(gx-x,gz-z)>34:d>(on?39:29))&&!(alagir18&&Math.hypot(x+665.74,z-38.47)<56)?id+10:id
+    if(d>(id<18?127:id<24?245:id===29?Math.min(profile.trees,174):profile.trees))continue
+    const lod=id<24?(d<(id<18?34:68)?id:id+40):id<29&&(focus?Math.hypot(gx-x,gz-z)>34:d>(on?profile.near:Math.min(profile.near,29)))&&!(alagir18&&Math.hypot(x+665.74,z-38.47)<56)?id+10:id
     const use=assets.has(lod)?lod:assets.has(id+40)&&id<24?id+40:lod
     if(!assets.has(lod)&&wait.size<5)acquire(lod)
     if(!assets.has(use))continue
@@ -105,5 +106,5 @@ export async function scenery(scene,get,y,changed){
   }
  }
  const collision=(x,z)=>obs.some(([a,b,s,c,w,l])=>Math.abs((x-a)*c-(z-b)*s)<w&&Math.abs((x-a)*s+(z-b)*c)<l)
- return {get atKosta(){return alagir18===188},get inParking(){return alagir18===188?cleared:inParking},garden:(key,rows,partial=false)=>beds(rows[2].filter(([,x,z])=>key!=='-2_0'||(forecourt(x,z)?'forecourt':inParking(x,z))===partial),y),update,collision,info:()=>({...counts,loadingProps:wait.size,failedProps:[...failed]})}
+ return {reset(){last='';version++},get atKosta(){return alagir18===188},get inParking(){return alagir18===188?cleared:inParking},garden:(key,rows,partial=false)=>beds(rows[2].filter(([,x,z])=>key!=='-2_0'||(forecourt(x,z)?'forecourt':inParking(x,z))===partial),y),update,collision,info:()=>({...counts,loadingProps:wait.size,failedProps:[...failed]})}
 }
